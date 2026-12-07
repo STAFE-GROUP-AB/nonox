@@ -32,6 +32,14 @@
   ],
   "poster": [
     {
+      "id": "2026-12-06-sie-forsta-rakenskapsar",
+      "datum": "2026-12-06T20:10:51+01:00",
+      "rubrik": "SIE-filen kan ange ett kortare eller längre första räkenskapsår",
+      "beskrivning": "När en enskild firma läser in sitt första räkenskapsår anpassar NONOX nu det tomma kalenderåret till filens korrekta datum. Det första året får vara kortare eller högst 18 månader, medan år med påbörjad bokföring fortfarande skyddas.",
+      "typ": "Rättat",
+      "omrade": "Bokföring"
+    },
+    {
       "id": "2026-12-05-villkor-1-9",
       "datum": "2026-12-05T08:00:00+01:00",
       "rubrik": "Villkor och biträdesavtal version 1.9",

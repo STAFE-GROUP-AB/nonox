@@ -35,16 +35,38 @@ use Illuminate\Validation\ValidationException;
  */
 class ChangeFirstFiscalYear
 {
+    /** Tables whose rows mean that an automatic SIE-driven date change is no longer safe. */
+    private const array SIE_IMPORT_DEPENDENCIES = [
+        'vouchers',
+        'voucher_number_counters',
+        'opening_balances',
+        'sie_imports',
+        'imported_vouchers',
+        'archive_packages',
+        'bank_reconciliations',
+        'closing_checks',
+        'year_end_entries',
+        'annual_reports',
+        'income_tax_returns',
+        'income_tax_partners',
+        'deferred_tax_items',
+        'k3_transitions',
+        'k3_transition_items',
+        'documents',
+        'budget_versions',
+    ];
+
     public function __construct(private readonly CreateNextFiscalYear $createNextFiscalYear) {}
 
-    public function __invoke(User $user, FiscalYear $fiscalYear, string $startDate, string $endDate): void
+    /** @param array<string, mixed> $auditContext */
+    public function __invoke(User $user, FiscalYear $fiscalYear, string $startDate, string $endDate, array $auditContext = []): void
     {
         Gate::forUser($user)->authorize('update', $fiscalYear);
 
         $start = $this->date($startDate, 'start_date');
         $end = $this->date($endDate, 'end_date');
 
-        CurrentCompany::run($fiscalYear->company_id, fn () => DB::transaction(function () use ($fiscalYear, $start, $end, $user): void {
+        CurrentCompany::run($fiscalYear->company_id, fn () => DB::transaction(function () use ($fiscalYear, $start, $end, $user, $auditContext): void {
             // The creation lock first, then the year row: the order every path takes (ADR-010, "Stale opening
             // balances"): closing, carrying forward, updating opening balances and SIE import.
             CreateNextFiscalYear::lock($fiscalYear->company_id);
@@ -76,7 +98,7 @@ class ChangeFirstFiscalYear
             Audit::record('fiscal_year.changed', $fiscalYear, Audit::changes($before, [
                 'start_date' => $start->toDateString(),
                 'end_date' => $end->toDateString(),
-            ]), $fiscalYear->company_id, $user);
+            ]) + $auditContext, $fiscalYear->company_id, $user);
 
             $this->moveAccountingPolicies($fiscalYear, $before['start_date'], $others, $company, $user);
 
@@ -100,6 +122,27 @@ class ChangeFirstFiscalYear
         $others = FiscalYear::query()->whereKeyNot($first->id)->get();
 
         return $others->every(fn (FiscalYear $other): bool => $this->removable($other, $first));
+    }
+
+    /**
+     * The SIE importer may align dates only on the genuinely first, pristine
+     * year. Manual date changes have their own UI and must never make this
+     * automatic path less conservative.
+     */
+    public function changeableForSieImport(FiscalYear $first): bool
+    {
+        if (! $this->changeable($first)
+            || FiscalYear::query()->orderBy('start_date')->value('id') !== $first->id) {
+            return false;
+        }
+
+        foreach (self::SIE_IMPORT_DEPENDENCIES as $table) {
+            if (DB::table($table)->where('fiscal_year_id', $first->id)->exists()) {
+                return false;
+            }
+        }
+
+        return true;
     }
 
     /**
