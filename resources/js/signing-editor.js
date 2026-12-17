@@ -17,12 +17,15 @@ import { boxFromStyle, boxStyle, dragBox, isDrag, keyAction, pointToPage } from 
 
 const PALETTE_TYPE = 'text/x-nonox-field';
 
-/** The Livewire component the element belongs to, or null. */
+/**
+ * The Livewire component the element belongs to, or null. Livewire.find()
+ * gives the $wire object itself: every unknown name on it, "$wire" too, is a
+ * call to the server, so it must not be looked up once more.
+ */
 function wireOf(element) {
     const root = element.closest('[wire\\:id]');
-    const component = root && window.Livewire ? window.Livewire.find(root.getAttribute('wire:id')) : null;
 
-    return component ? (component.$wire ?? component) : null;
+    return (root && window.Livewire?.find(root.getAttribute('wire:id'))) || null;
 }
 
 function pageOf(element) {

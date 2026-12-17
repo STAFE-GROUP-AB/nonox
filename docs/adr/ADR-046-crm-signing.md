@@ -2436,7 +2436,7 @@ before the trust-service item in gap 5 is answered.
   messages; 1.4.1: the signer's number is written in each box and not only a
   colour). The boxes are drawn by Livewire as percent of the page, so the page
   runs a fixed number of queries (a query-count test with 1 and 20 fields).
-- **PDF.js.** `pdfjs-dist` **5.7.284**, Apache-2.0 (checked in the package's
+- **PDF.js.** `pdfjs-dist` **6.5.438**, Apache-2.0 (checked in the package's
   `package.json`), pinned exactly in `package.json` as a dev dependency, the
   `legacy` build, loaded by a dynamic `import()` only when a page with the
   editor is on screen and bundled by Vite with its worker as a hashed asset
