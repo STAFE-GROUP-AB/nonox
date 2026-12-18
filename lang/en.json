@@ -15208,5 +15208,7 @@
     "inte från :age års ålder": "not from age :age",
     "med hängavtal :rate": "with a hängavtal :rate",
     "på lön upp till :count prisbasbelopp per år": "on pay up to :count price base amounts per year",
-    "Regeln :rule har inget värde som räcker för den här lönen på utbetalningsdagen :date. Kontrollera reglerna under Lön → Regler.": "The rule :rule has no value that covers this pay on the payment date :date. Check the rules under Payroll → Rules."
+    "Regeln :rule har inget värde som räcker för den här lönen på utbetalningsdagen :date. Kontrollera reglerna under Lön → Regler.": "The rule :rule has no value that covers this pay on the payment date :date. Check the rules under Payroll → Rules.",
+    "det tomma första året anpassas till filen": "the empty first fiscal year is aligned with the file",
+    "Filens första räkenskapsår har andra datum än det tomma året här. En användare med behörighet att hantera räkenskapsår måste bekräfta importen.": "The file's first fiscal year has different dates from the empty year here. A user with permission to manage fiscal years must confirm the import."
 }

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Domain\Accounting\SieImport;
 
+use App\Actions\Accounting\ChangeFirstFiscalYear;
 use App\Domain\Accounting\AccountType;
 use App\Domain\Accounting\Dimension;
 use App\Domain\Accounting\FiscalYearRules;
@@ -35,6 +36,8 @@ use App\Support\Tenancy\CurrentCompany;
  */
 final class SieImportAnalyser
 {
+    public function __construct(private readonly ChangeFirstFiscalYear $changeFirstFiscalYear) {}
+
     /** Voucher problems listed one by one before the rest are counted. */
     private const int LISTED_PROBLEMS = 10;
 
@@ -70,13 +73,17 @@ final class SieImportAnalyser
 
     private bool $budgets = true;
 
+    private bool $fiscalYears = false;
+
     /**
      * @param  bool  $budgets  whether the user may make budgets (budgets:manage); without it the file's budget is left out
+     * @param  bool  $fiscalYears  whether the user may change fiscal years (fiscal-years:manage)
      */
-    public function analyse(Company $company, string $path, ?string $sha256 = null, ?int $ignoreImportId = null, bool $budgets = true): SieImportPlan
+    public function analyse(Company $company, string $path, ?string $sha256 = null, ?int $ignoreImportId = null, bool $budgets = true, bool $fiscalYears = false): SieImportPlan
     {
-        return CurrentCompany::run($company, function () use ($company, $path, $sha256, $ignoreImportId, $budgets): SieImportPlan {
+        return CurrentCompany::run($company, function () use ($company, $path, $sha256, $ignoreImportId, $budgets, $fiscalYears): SieImportPlan {
             $this->budgets = $budgets;
+            $this->fiscalYears = $fiscalYears;
             $this->reset();
 
             $defaultSeries = (string) (VoucherSeries::query()->where('is_default', true)->value('code') ?? 'A');
@@ -421,6 +428,28 @@ final class SieImportAnalyser
         $overlapping = FiscalYear::query()->whereDate('start_date', '<=', $end)->whereDate('end_date', '>=', $start)->first();
 
         if ($overlapping instanceof FiscalYear) {
+            $problem = FiscalYearRules::problem(
+                $start,
+                $end,
+                mayDeviate: true,
+                calendarYear: FiscalYearRules::requiresCalendarYear($company->legal_form),
+            );
+
+            if (FiscalYearRules::requiresCalendarYear($company->legal_form)
+                && $problem === null
+                && $this->changeFirstFiscalYear->changeableForSieImport($overlapping)) {
+                if (! $this->fiscalYears) {
+                    $this->plan->block(__('Filens första räkenskapsår har andra datum än det tomma året här. En användare med behörighet att hantera räkenskapsår måste bekräfta importen.'));
+
+                    return null;
+                }
+
+                $this->plan->fiscalYearId = $overlapping->id;
+                $this->plan->adjustFiscalYearId = $overlapping->id;
+
+                return $overlapping;
+            }
+
             $this->plan->block(__('Filens räkenskapsår :start – :end överlappar räkenskapsåret :label här, som har andra datum. Ändra datumen under Räkenskapsår så att de stämmer med filen.', [
                 'start' => $start->toDateString(),
                 'end' => $end->toDateString(),

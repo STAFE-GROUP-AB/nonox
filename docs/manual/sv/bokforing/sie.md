@@ -32,7 +32,7 @@ Filen får vara högst 50 MB.
 Under **Det här finns i filen** ser du:
 
 - **Företag** och organisationsnummer enligt filen.
-- **Räkenskapsår** – med **skapas här** om året inte finns i NONOX än.
+- **Räkenskapsår** – med **skapas här** om året inte finns i NONOX än. För en enskild firma kan rapporten i stället säga **det tomma första året anpassas till filen** när filen har ett giltigt kortare eller längre första år.
 - **Verifikationer** – hur många, och hur många rader.
 - **Ingående balanser** – hur många konton, eller att de **finns redan här och stämmer**.
 - **Kontrollsumma** – om filen har en och om den stämmer, alltså att filen inte har ändrats sedan den skapades.
@@ -54,7 +54,7 @@ Inläsningen stoppas, och ingenting ändras, om till exempel:
 - filen inte är av typ 4,
 - filen gäller ett annat organisationsnummer än företaget,
 - filen eller några av verifikationerna redan är inlästa,
-- räkenskapsåret är stängt här, eller har andra datum än i filen,
+- räkenskapsåret är stängt här, eller har andra datum än i filen och det inte är ett tomt första år som får anpassas,
 - året inte ligger direkt före eller efter de år som redan finns,
 - de ingående balanserna skiljer sig från dem som redan finns här,
 - filen har verifikationer i en [låst period](/manual/bokforing/las-en-period),

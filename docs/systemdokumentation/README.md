@@ -4,8 +4,8 @@ Systemdokumentation och behandlingshistorik enligt bokföringslagen och BFNAR
 2013:2 (`AGENTS.md` §10). Dokumentet beskriver hur systemet faktiskt fungerar i
 den här versionen och uppdateras i varje ändring som påverkar bokföringen.
 
-- Version: 0.163
-- Datum: 2026-12-04
+- Version: 0.164
+- Datum: 2026-12-06
 - Omfattning: företag, kontoplan, räkenskapsår, verifikationsserier,
   verifikationer och bokföring, underlag, konteringsmallar, rättelser,
   kontroll av huvudboken, ingående balanser, SIE-export och SIE-import,
@@ -1287,6 +1287,14 @@ verifikationer i båda företagen göra ett utkast i ett koncernföretag.
   `import:sie`.
 - Inläsningen sker i två steg. Först granskas filen utan att något ändras, och
   användaren får en rapport. Filen läses in först när användaren har bekräftat.
+- Om filens giltiga första räkenskapsår överlappar det tomma kalenderår som
+  skapades för ett företag som måste ha kalenderår, kan användaren med
+  `fiscal-years:manage` anpassa det tomma årets datum genom att bekräfta
+  importen. Året måste vara företagets första, öppet och helt utan bokföring,
+  balanser, deklarationer, budget, dokument eller annan årsanknuten data. Det
+  första året får vara kortare eller högst 18 månader och ska sluta den 31
+  december. Datumändringen och SIE-inläsningen sker i samma transaktion och
+  behandlingshistoriken anger källan `sie_import`.
 - Filen läses inte in om kontrollsumman saknas i slutet eller inte stämmer, om
   den gäller ett annat organisationsnummer, om en verifikation inte
   balanserar eller ligger utanför räkenskapsåret, om verifikationerna redan är

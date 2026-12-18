@@ -119,6 +119,8 @@
                         {{ $year['start'] }} – {{ $year['end'] }}
                         @if($year['create'] ?? false)
                             <span class="text-sm text-gray-600">· {{ __('skapas här') }}</span>
+                        @elseif($year['adjust'] ?? false)
+                            <span class="text-sm text-gray-600">· {{ __('det tomma första året anpassas till filen') }}</span>
                         @endif
                     @else
                         –
