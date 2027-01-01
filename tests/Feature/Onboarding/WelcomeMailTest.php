@@ -117,7 +117,7 @@ it('keeps the beta sentence with the launch date from the config and has no book
 
     $html = welcomeHtml($entry);
 
-    expect($html)->toContain('öppen beta')->toContain('1 februari 2027')
+    expect($html)->toContain('öppen beta')->toContain('1 mars 2027')
         ->not->toContain('calendly')->not->toContain('cal.com')->not->toContain('boka ett');
 });
 

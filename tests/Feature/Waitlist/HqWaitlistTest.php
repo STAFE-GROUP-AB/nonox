@@ -170,7 +170,7 @@ it('mails the approval in Swedish with a link to /logga-in', function () {
     $entry = WaitlistEntry::factory()->create(['name' => 'Kim Exempel']);
     $html = (new WaitlistApprovedMail($entry))->render();
 
-    expect($html)->toContain('Hej Kim, du är inne!')->toContain(route('login'))->toContain('1 februari 2027');
+    expect($html)->toContain('Hej Kim, du är inne!')->toContain(route('login'))->toContain('1 mars 2027');
     expect((new WaitlistApprovedMail($entry))->envelope()->subject)->toBe('Du är godkänd – logga in i NONOX');
 });
 

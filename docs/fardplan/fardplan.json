@@ -42,11 +42,11 @@
     },
     {
       "id": "lansering-1-0",
-      "rubrik": "Lansering av version 1.0 den 1 februari 2027",
-      "beskrivning": "NONOX är i öppen beta. Nya företag ställer sig i kö och släpps in i den takt vi hinner hjälpa dem. Den 1 februari 2027 lanseras version 1.0 skarpt, och det som lagts in under betan ligger kvar. Det som återstår före dess står på den här sidan, och det som är klart flyttas till ändringsloggen.",
+      "rubrik": "Lansering av version 1.0 den 1 mars 2027",
+      "beskrivning": "NONOX är i öppen beta. Nya företag ställer sig i kö och släpps in i den takt vi hinner hjälpa dem. Den 1 mars 2027 lanseras version 1.0 skarpt, och det som lagts in under betan ligger kvar. Det som återstår före dess står på den här sidan, och det som är klart flyttas till ändringsloggen.",
       "status": "Pågår",
       "omrade": "Övrigt",
-      "uppdaterad": "2026-12-04"
+      "uppdaterad": "2027-01-01"
     },
     {
       "id": "juristgranskning",
@@ -68,10 +68,10 @@
     {
       "id": "peppol-accesspunkt",
       "rubrik": "Skicka och ta emot e-faktura via Peppol",
-      "beskrivning": "Kundfakturor skickas som e-faktura genom en Peppol-operatör, så att kunden får fakturan direkt i sitt eget system, och e-fakturor från leverantörer hamnar i inkorgen. Funktionen är byggd och kommer i version 1.0 genom Qvalia. Den slås på när den första kunden vill skicka e-faktura. Peppol ingår i tillägget NONOX Connect, som kostar extra: leverantörens pris + 10 %, från 2027-01-11.",
+      "beskrivning": "Kundfakturor skickas som e-faktura genom en Peppol-operatör, så att kunden får fakturan direkt i sitt eget system, och e-fakturor från leverantörer hamnar i inkorgen. Funktionen är byggd och kommer den 1 februari 2027 genom Qvalia. Den slås på när den första kunden vill skicka e-faktura. Peppol ingår i tillägget NONOX Connect, som kostar extra: leverantörens pris + 10 %, från 2027-02-01.",
       "status": "Pågår",
       "omrade": "Fakturering",
-      "uppdaterad": "2026-11-04"
+      "uppdaterad": "2027-01-01"
     },
     {
       "id": "kassa-och-ehandel",
@@ -85,10 +85,10 @@
     {
       "id": "skatteverket-direkt",
       "rubrik": "Direktkoppling till Skatteverket",
-      "beskrivning": "Lämna momsdeklaration och arbetsgivardeklaration och läs av skattekontot direkt från NONOX, utan att ladda upp filer. Momsdeklarationen, arbetsgivardeklarationen, skattekontot och Skatteverkets meddelanden är byggda och provas i Skatteverkets testtjänst. De kommer i version 1.0; ansökan om driftsatt tjänst är inskickad till Skatteverket. Till dess lämnar du deklarationerna med fil.",
+      "beskrivning": "Lämna momsdeklaration och arbetsgivardeklaration och läs av skattekontot direkt från NONOX, utan att ladda upp filer. Momsdeklarationen, arbetsgivardeklarationen, skattekontot och Skatteverkets meddelanden är byggda och provas i Skatteverkets testtjänst. De kommer den 1 februari 2027; ansökan om driftsatt tjänst är inskickad till Skatteverket. Till dess lämnar du deklarationerna med fil.",
       "status": "Pågår",
       "omrade": "Moms",
-      "uppdaterad": "2026-11-06",
+      "uppdaterad": "2027-01-01",
       "kommentar": "Arbetsgivardeklarationen, skattekontot och Skatteverkets kundhändelser är också byggda mot testtjänsten och provas av pilotanvändarna. Inget av det är påslaget för vanliga användare på nonox.app än."
     },
     {

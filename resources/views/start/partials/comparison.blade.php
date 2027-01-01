@@ -68,7 +68,7 @@
     </tbody>
   </table>
 </div>
-<p class="cmp-note-connect" style="margin:12px 0 0;font-size:13.5px;color:var(--muted)">* NONOX Connect (Peppol, Skatteverket, bank) är ett tillägg som kostar extra: leverantörens pris + 10 %, från 2027-01-11.</p>
+<p class="cmp-note-connect" style="margin:12px 0 0;font-size:13.5px;color:var(--muted)">* NONOX Connect (Peppol, Skatteverket, bank) är ett tillägg som kostar extra: leverantörens pris + 10 %, från 2027-02-01.</p>
 <div class="cmp-legend">
   <span>{!! $icon['yes'] !!} Ingår</span>
   <span>{!! $icon['per'] !!} Ingår, med avgift per anställd eller lönebesked</span>

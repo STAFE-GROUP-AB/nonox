@@ -141,7 +141,7 @@ Kundhändelser RAML 4.0.5.
 - `TODO(legal-verify)`: a ten-digit personnummer stored with "-" for a sole
   trader aged 100 or more is read a century too late.
 - Production needs the agreement signed by GrantPilot AB's
-  firmatecknare on Mina sidor; the production keys come by e-mail and SMS. The test and production applications of 2026-11-05 and 2026-11-06 were filed in the name of AI Reports Sweden AB; the operator is GrantPilot AB from 2027-01-11 (owner decision 2026-11-07) and the agreement cannot be transferred (Allmänna villkor 13.2), so GrantPilot AB applies again.
+  firmatecknare on Mina sidor; the production keys come by e-mail and SMS. The test and production applications of 2026-11-05 and 2026-11-06 were filed in the name of AI Reports Sweden AB; the operator is GrantPilot AB (owner decision 2026-11-07): for the Skatteverket service from 2027-02-01 for customers who have explicitly accepted it, and for all other customers from 2027-03-02, after the notice under terms §12 (owner decision 2027-01-01, earlier 2027-01-11) and the agreement cannot be transferred (Allmänna villkor 13.2), so GrantPilot AB applies again.
 
 ## Consequences
 

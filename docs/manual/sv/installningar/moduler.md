@@ -79,7 +79,7 @@ Varje modul beskrivs i detalj i sitt eget avsnitt i manualen.
 
 ## NONOX Connect: tillägget som kostar extra
 
-Alla moduler ingår i priset. **NONOX Connect** är inte en modul utan ett separat tillägg för kopplingar till andra aktörer som tar betalt av oss när du använder dem, till exempel e-faktura genom Peppol, Skatteverkets tjänster och bankkopplingar. Tillägget kostar extra från 2027-01-11.
+Alla moduler ingår i priset. **NONOX Connect** är inte en modul utan ett separat tillägg för kopplingar till andra aktörer som tar betalt av oss när du använder dem, till exempel e-faktura genom Peppol, Skatteverkets tjänster och bankkopplingar. Tillägget kostar extra från 2027-02-01.
 
 - **Du väljer själv.** En koppling är avstängd tills du slår på den, och du kan stänga av den när som helst. En avstängd koppling kostar ingenting.
 - **Priset är leverantörens pris plus 10 %.** Innan du slår på en koppling visar vi leverantörens pris och påslaget var för sig, och fakturan anger samma sak. Priserna är exklusive moms.

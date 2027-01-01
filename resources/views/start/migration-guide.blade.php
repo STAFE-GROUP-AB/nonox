@@ -122,7 +122,7 @@
         ['Kan vi byta mitt i räkenskapsåret?', 'Ja. Hela årets bokföring läses in, och lönen fortsätter med beloppen hittills i år. Byt helst direkt efter en momsdeklaration.'],
         ['Försvinner något på vägen?', 'Nej. Varje verifikation behåller sitt originalnummer, antingen som nummer eller sparat på verifikationen, och NONOX stoppar inläsningen om ett år inte balanserar. Avstämningen i steg 7 bekräftar resten.'],
         ['Vad händer med underlagen?', 'De är din räkenskapsinformation och sparas i sju år. Spara dem i ditt arkiv från steg 2. Underlagen kan läsas in som en ZIP-fil under Bokföring → Läs in register och kopplas då till verifikationerna.'],
-        ['Vad kostar det?', 'Att köra NONOX själv är gratis. Vill du att vi sköter driften kostar det 995 kr om året för upp till 10 anställda och 1 995 kr om året upp till 25. NONOX Connect (Peppol, Skatteverket, bank) är ett tillägg som kostar extra: leverantörens pris + 10 %, från 2027-01-11.'],
+        ['Vad kostar det?', 'Att köra NONOX själv är gratis. Vill du att vi sköter driften kostar det 995 kr om året för upp till 10 anställda och 1 995 kr om året upp till 25. NONOX Connect (Peppol, Skatteverket, bank) är ett tillägg som kostar extra: leverantörens pris + 10 %, från 2027-02-01.'],
         ['Kan vår redovisningskonsult göra flytten?', 'Ja. Bjud in konsulten till företaget i NONOX, så kan hen läsa in filerna och stämma av.'],
         ['Kan vi flytta tillbaka?', 'Alltid. NONOX exporterar hela bokföringen som SIE4 och ett komplett arkivpaket. Ingen inlåsning, åt något håll.'],
     ];
@@ -219,7 +219,7 @@
         <span class="fg-meta" style="color:#FF8A6D">Med NONOX</span>
         <h3>Öppet och ditt</h3>
         <ul style="color:#D9D7D1">
-          @foreach(['Gratis att köra själv, eller 995 kr om året med drift. Alla moduler ingår. NONOX Connect (Peppol, Skatteverket, bank) är ett tillägg som kostar extra: leverantörens pris + 10 %, från 2027-01-11.', 'Öppen källkod. All data kan exporteras, när som helst.', 'Byggt efter Bokföringslagen, med låsta verifikationer och behandlingshistorik.'] as $item)
+          @foreach(['Gratis att köra själv, eller 995 kr om året med drift. Alla moduler ingår. NONOX Connect (Peppol, Skatteverket, bank) är ett tillägg som kostar extra: leverantörens pris + 10 %, från 2027-02-01.', 'Öppen källkod. All data kan exporteras, när som helst.', 'Byggt efter Bokföringslagen, med låsta verifikationer och behandlingshistorik.'] as $item)
             <li><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#FF5A36" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7"></path></svg>{{ $item }}</li>
           @endforeach
         </ul>

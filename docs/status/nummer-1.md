@@ -301,7 +301,7 @@ Evidence: `tests/Feature/PublicClaimsGuardTest.php` (påståendet att allt ingå
 Rule ids covered: marknadsföringslagen 10 § (noten bredvid påståendet), ägarbeslut 18.
 Public claim now allowed: inget nytt.
 Public claim still not allowed: NE-bilagan som SRU-fil, AI-assistenter via MCP.
-Open legal-verify items: `docs/juridik/regelverk.md` anger Stafe Development AB som driftbolag till 2027-01-11; importen från Fortnox är inte provad mot ett riktigt konto.
+Open legal-verify items: `docs/juridik/regelverk.md` anger Stafe Development AB som driftbolag till 2027-01-11 (ERSATT, skickas inte: aviseringen av villkor 1.6 är ersatt av villkor 1.7–1.9; ny avisering om driftbolagsbytet skrivs separat); importen från Fortnox är inte provad mot ett riktigt konto.
 Human decisions needed: inga nya.
 Next package: —
 
@@ -945,5 +945,5 @@ Evidence: `tests/Feature/Company/LocalRegistryLookupTest.php`, `tests/Feature/Pr
 - Kom igång: bransch ur SNI 2025, arbetsgivare ur anställdaklassen och en K2-notis (ÅRL 1 kap. 3 §) som förslag, aldrig över det användaren valt. Arbetsgivare och K2 kräver SCB:s API-nyckel, som nonox.app inte har.
 - Källraden "Enligt NONOX företagsregister (bearbetade uppgifter från Bolagsverket och SCB), hämtade …" med det äldre av källornas datum.
 - Integritetspolicyn har en egen version (`PRIVACY_VERSION` 1.8.1, gäller från 2026-11-17); villkor och personuppgiftsbiträdesavtal är kvar på 1.8. Skatteverket-kopplingen står som "inte tillgänglig ännu" tills produktionsnycklarna finns.
-Open legal-verify items: Bolagsverkets licensvillkor och praxis för förkortningarna HB/KB; ÅRL 1 kap. 3 § ordagrant; en ny version av integritetspolicyn till operatörsbytet 2027-01-11 (med information till personerna i kön).
+Open legal-verify items: Bolagsverkets licensvillkor och praxis för förkortningarna HB/KB; ÅRL 1 kap. 3 § ordagrant; en ny version av integritetspolicyn till operatörsbytet 2027-01-11 (ERSATT, skickas inte: aviseringen av villkor 1.6 är ersatt av villkor 1.7–1.9; ny avisering om driftbolagsbytet skrivs separat) (med information till personerna i kön).
 Next package: NONOX SaaS steg 2 (Stripe), sedan kö 14 och resten av kön i ordning.

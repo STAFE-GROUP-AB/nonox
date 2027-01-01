@@ -1,5 +1,7 @@
 # Avisering: juridiska dokument version 1.6
 
+> **ERSATT, skickas inte** (ersatt av villkor 1.7–1.9; ny avisering om driftbolagsbytet skrivs separat).
+
 Status: **utkast för granskning, inte skickat.** Skrivet 2026-11-06 för beslut 5, 8, 10, 18 och 19
 i [manskliga-beslut.md](manskliga-beslut.md) och de öppna frågorna i ADR-054 och ADR-063. Ingen
 jurist har granskat texten.

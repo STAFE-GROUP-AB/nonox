@@ -157,9 +157,9 @@ final class Features
         'public_api' => ['name' => 'Öppet API med webhooks', 'status' => self::LIVE, 'readme' => 'webhooks som signeras', 'module' => 'NONOX API'],
         'pos_integrations' => ['name' => 'Färdiga kopplingar från kassasystem', 'status' => self::SOON, 'readme' => 'Färdiga kopplingar från kassasystem'],
         // Built (ADR-050) and dormant until the operator has an agreement with a Peppol access-point provider.
-        'peppol' => ['name' => 'E-faktura via Peppol genom Qvalia, i version 1.0', 'status' => self::SOON, 'readme' => 'E-faktura via Peppol genom Qvalia, i version 1.0', 'module' => 'Peppol e-faktura'],
+        'peppol' => ['name' => 'E-faktura via Peppol genom Qvalia, från den 1 februari 2027', 'status' => self::SOON, 'readme' => 'E-faktura via Peppol genom Qvalia, från den 1 februari 2027', 'module' => 'Peppol e-faktura'],
         // Stage 1 built (ADR-054) and dormant until the operator's agreement with Skatteverket is signed.
-        'skatteverket_api' => ['name' => 'Momsdeklaration, arbetsgivardeklaration, skattekonto och Skatteverkets meddelanden utan filer, i version 1.0 – du skriver under hos Skatteverket', 'status' => self::SOON, 'readme' => 'Momsdeklaration, arbetsgivardeklaration, skattekonto och Skatteverkets meddelanden utan filer, i version 1.0'],
+        'skatteverket_api' => ['name' => 'Momsdeklaration, arbetsgivardeklaration, skattekonto och Skatteverkets meddelanden utan filer, från den 1 februari 2027 – du skriver under hos Skatteverket', 'status' => self::SOON, 'readme' => 'Momsdeklaration, arbetsgivardeklaration, skattekonto och Skatteverkets meddelanden utan filer, från den 1 februari 2027'],
         // ADR-070: live on nonox.app since the hash-chain key was set (2026-11-17); notice dates are advice until a lawyer has checked them.
         'share_register' => ['name' => 'Aktiebok och styrelserum för aktiebolag', 'status' => self::LIVE, 'readme' => 'Aktiebok och styrelserum för aktiebolag', 'module' => 'Aktiebok och styrelserum'],
         // Built (ADR-075) and blocked until a lawyer has answered how contact persons' data may be processed.

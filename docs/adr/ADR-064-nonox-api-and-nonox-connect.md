@@ -56,7 +56,7 @@ Connect is a clearly separate add-on that the owner turns on per company.
 ### 4. Announcement
 
 The change is announced with terms v1.6: 60 days' notice, effective
-**2027-01-11**. It is described on the landing page as coming with 1.0.
+**2027-02-01** (owner decision 2027-01-01, earlier 2027-01-11). It is described on the landing page as coming on 2027-02-01, before 1.0 on 2027-03-01.
 Existing module prices are not changed.
 
 ## Open (TODO(legal-verify))

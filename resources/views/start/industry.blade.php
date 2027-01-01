@@ -73,7 +73,7 @@
           <a href="{{ auth()->check() ? route('dashboard') : App\Support\Landing\SignupPath::url() }}" class="in-btn lp8" style="background:#FF5A36;color:#15171C">{{ auth()->check() ? 'Till översikten' : App\Support\Landing\SignupPath::label() }}</a>
           <a href="#pris" class="in-btn" style="border:1.5px solid var(--ink);color:var(--ink);font-weight:600">Se vad det kostar</a>
         </div>
-        <p style="margin:20px 0 0;font-size:14.5px;color:var(--muted)">Fri licens i egen drift · {{ $kr((int) App\Support\Landing\LandingPage::PLANS[0]['price']) }}/år med drift, upp till {{ App\Support\Landing\LandingPage::PLANS[0]['max'] }} anställda · Alla moduler ingår. NONOX Connect (Peppol, Skatteverket, bank) är ett tillägg som kostar extra: leverantörens pris + 10 %, från 2027-01-11.</p>
+        <p style="margin:20px 0 0;font-size:14.5px;color:var(--muted)">Fri licens i egen drift · {{ $kr((int) App\Support\Landing\LandingPage::PLANS[0]['price']) }}/år med drift, upp till {{ App\Support\Landing\LandingPage::PLANS[0]['max'] }} anställda · Alla moduler ingår. NONOX Connect (Peppol, Skatteverket, bank) är ett tillägg som kostar extra: leverantörens pris + 10 %, från 2027-02-01.</p>
       </div>
       <div aria-hidden="true" style="position:relative;max-width:440px;width:100%;justify-self:center;aspect-ratio:1/1">
         <svg viewBox="0 0 400 400" style="width:100%;height:auto;display:block">
@@ -177,7 +177,7 @@
         </thead>
         <tbody>
           <tr class="nonox">
-            <th scope="row">NONOX<small>Vi sköter driften. Alla moduler ingår. 0 kr om du kör själv. NONOX Connect (Peppol, Skatteverket, bank) är ett tillägg som kostar extra: leverantörens pris + 10 %, från 2027-01-11.</small></th>
+            <th scope="row">NONOX<small>Vi sköter driften. Alla moduler ingår. 0 kr om du kör själv. NONOX Connect (Peppol, Skatteverket, bank) är ett tillägg som kostar extra: leverantörens pris + 10 %, från 2027-02-01.</small></th>
             <td>Fast pris per företag och år, upp till {{ App\Support\Landing\LandingPage::PLANS[0]['max'] }} anställda.</td>
             <td class="num" data-price="nonox">{{ $pricing['nonox'] !== null ? $kr($pricing['nonox']) : 'Offert' }}</td>
           </tr>
@@ -221,7 +221,7 @@
           </tbody>
         </table>
       </div>
-      <p style="margin:12px 0 0;font-size:13.5px;color:var(--muted)">* NONOX Connect (Peppol, Skatteverket, bank) är ett tillägg som kostar extra: leverantörens pris + 10 %, från 2027-01-11.</p>
+      <p style="margin:12px 0 0;font-size:13.5px;color:var(--muted)">* NONOX Connect (Peppol, Skatteverket, bank) är ett tillägg som kostar extra: leverantörens pris + 10 %, från 2027-02-01.</p>
       <p style="margin:12px 0 0;font-size:13.5px;color:var(--muted)">"Anges inte på leverantörens pris- eller produktsidor" betyder att funktionen inte står där för det jämförda paketet, inte att den saknas.</p>
     @endif
     <nav aria-label="Jämför med andra program" style="margin-top:24px;display:flex;flex-wrap:wrap;gap:10px">
