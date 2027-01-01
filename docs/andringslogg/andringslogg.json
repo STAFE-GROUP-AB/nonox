@@ -32,6 +32,14 @@
   ],
   "poster": [
     {
+      "id": "2027-01-01-driftbolag-skatteverket",
+      "datum": "2027-01-01T18:11:00+01:00",
+      "rubrik": "Godkännande av nytt driftbolag före kopplingen till Skatteverket",
+      "beskrivning": "När driftbolaget för NONOX byts kan ägaren eller en admin godkänna att företagets avtal förs över till det nya driftbolaget redan före bytesdagen, för att slå på kopplingen till Skatteverket. Rutan är aldrig förkryssad, godkännandet sparas med tid och person, och ägaren får ett kvitto via e-post.",
+      "typ": "Nytt",
+      "omrade": "Connect/API"
+    },
+    {
       "id": "2026-12-05-villkor-1-9",
       "datum": "2026-12-05T08:00:00+01:00",
       "rubrik": "Villkor och biträdesavtal version 1.9",

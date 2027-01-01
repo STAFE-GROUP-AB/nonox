@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Http\Controllers;
 
 use App\Support\Landing\LandingPage;
+use App\Support\Legal\Operator;
 use App\Support\Status\SecurityPolicy;
 use App\Support\Status\SecurityTxt;
 use Carbon\CarbonImmutable;
@@ -227,10 +228,12 @@ class LegalPageController
     /** @return array<string, string> */
     public static function placeholders(string $document = ''): array
     {
-        $company = (string) config('app.landing.company_name');
-        $orgnr = (string) config('app.landing.org_number');
-        $email = (string) config('app.landing.privacy_email');
-        $address = (string) config('app.landing.company_address');
+        // The operator of the day: the installation's own, or the new one from the change of operator's all_from (Operator).
+        $operator = Operator::for(null, CarbonImmutable::now(Operator::TIMEZONE));
+        $company = $operator['name'];
+        $orgnr = $operator['org_number'];
+        $email = $operator['email'];
+        $address = $operator['address'];
 
         return [
             '{foretag}' => $company !== '' ? $company : 'driftbolaget',

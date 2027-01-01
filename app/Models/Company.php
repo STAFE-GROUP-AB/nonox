@@ -61,6 +61,9 @@ use Laravel\Jetstream\Team as JetstreamTeam;
  * @property PriceFloorPolicy $price_floor_policy what a manual price under that floor does
  * @property ?PaymentBank $payment_bank
  * @property ?string $bank_agreement_id
+ * @property ?string $operator_key the operator the company explicitly accepted before a change of operator applies to all (App\Support\Legal\Operator)
+ * @property ?CarbonImmutable $operator_change_accepted_at
+ * @property ?int $operator_change_accepted_by
  * @property ?array<int, array{0: int, 1: int}> $asset_acquisition_accounts
  * @property ?int $asset_small_value_threshold_ore
  * @property ?Industry $industry what the company does, for Företagsguiden (ADR-051)
@@ -168,6 +171,8 @@ class Company extends JetstreamTeam
             'fiscal_year_start_month' => 'integer',
             'locked_until_date' => 'immutable_date',
             'archived_at' => 'immutable_datetime',
+            'operator_change_accepted_at' => 'immutable_datetime',
+            'operator_change_accepted_by' => 'integer',
             'k2_conditions_confirmed_at' => 'immutable_datetime',
             'is_test_company' => 'boolean',
             'asset_acquisition_accounts' => 'array',

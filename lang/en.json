@@ -15208,5 +15208,18 @@
     "inte från :age års ålder": "not from age :age",
     "med hängavtal :rate": "with a hängavtal :rate",
     "på lön upp till :count prisbasbelopp per år": "on pay up to :count price base amounts per year",
-    "Regeln :rule har inget värde som räcker för den här lönen på utbetalningsdagen :date. Kontrollera reglerna under Lön → Regler.": "The rule :rule has no value that covers this pay on the payment date :date. Check the rules under Payroll → Rules."
+    "Regeln :rule har inget värde som räcker för den här lönen på utbetalningsdagen :date. Kontrollera reglerna under Lön → Regler.": "The rule :rule has no value that covers this pay on the payment date :date. Check the rules under Payroll → Rules.",
+    "Företagets avtal om NONOX har förts över till :operator": "The company's NONOX agreement has been transferred to :operator",
+    "Kryssa i rutan för att godkänna bytet av avtalspart.": "Tick the box to accept the change of contracting party.",
+    "Företagets avtal om NONOX har förts över till :operator från och med :date. Godkänt av :user.": "The company's NONOX agreement has been transferred to :operator from :date. Accepted by :user.",
+    "Skatteverket": "Skatteverket",
+    "Kopplingen till Skatteverket drivs av :operator": "The connection to Skatteverket is run by :operator",
+    ":operator (:org_number) har avtalet med Skatteverket och tar den :date över driften av NONOX, enligt mejlet till företagets ägare den 1 januari 2027. För att använda kopplingen redan nu behöver företagets avtal föras över till :operator från i dag. Tjänsten, priset, villkoren och personuppgiftsbiträdesavtalet är desamma; bara avtalsparten byts.": ":operator (:org_number) holds the agreement with Skatteverket and takes over running NONOX on :date, as set out in the email to the company's owner on 1 January 2027. To use the connection now, the company's agreement needs to be transferred to :operator from today. The service, the price, the terms and the data processing agreement stay the same; only the contracting party changes.",
+    "Jag godkänner avtalet med :operator": "I accept the agreement with :operator",
+    "Jag godkänner att företagets avtal om NONOX och personuppgiftsbiträdesavtalet förs över till :operator (:org_number, :address) från i dag, i stället för från :date, och intygar att jag får företräda företaget.": "I accept that the company's NONOX agreement and data processing agreement are transferred to :operator (:org_number, :address) from today, instead of from :date, and confirm that I may act for the company.",
+    "Personuppgiftsbiträdesavtal": "Data processing agreement",
+    "Läs :operators avtal": "Read :operator's agreement",
+    "Godkänn och slå på kopplingen": "Accept and turn on the connection",
+    "Knappen blir aktiv när du har godkänt avtalet.": "The button becomes active once you have accepted the agreement.",
+    "Ägaren eller en admin behöver godkänna bytet innan kopplingen kan slås på.": "The owner or an admin needs to accept the change before the connection can be turned on."
 }

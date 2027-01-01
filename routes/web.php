@@ -332,6 +332,8 @@ Route::middleware([
         Route::view('/eu-rapporter', 'vat.eu-reports')->name('vat.euReports');
         Route::get('/anslutningar/skatteverket', [SkatteverketAuthController::class, 'start'])->middleware('throttle:skatteverket-sign-in')->name('skatteverket.signIn');
         Route::get('/anslutningar/skatteverket/klar', [SkatteverketAuthController::class, 'callback'])->middleware('throttle:skatteverket-sign-in')->name('skatteverket.callback');
+        // Accepting the change of operator before the Skatteverket connection can be turned on (App\Support\Legal\Operator).
+        Route::view('/anslutningar/skatteverket/driftbolag', 'vat.skatteverket-operator')->name('skatteverket.operator');
         Route::get('/rapporter/csv', ReportCsvController::class)->name('accounting.reports.csv');
         // Budgets (ADR-081 gap 2, E3).
         Route::view('/budget', 'accounting.budgets')->name('accounting.budgets');

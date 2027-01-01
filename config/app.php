@@ -49,6 +49,12 @@ return [
         | changes an earlier text. Left empty, the texts say "driftbolaget".
         */
         'archived_operators' => [
+            '1.9' => [
+                'name' => env('NONOX_OPERATOR_1_9_NAME'),
+                'org_number' => env('NONOX_OPERATOR_1_9_ORG_NUMBER'),
+                'address' => env('NONOX_OPERATOR_1_9_ADDRESS'),
+                'email' => env('NONOX_OPERATOR_1_9_EMAIL'),
+            ],
             '1.8' => [
                 'name' => env('NONOX_OPERATOR_1_8_NAME'),
                 'org_number' => env('NONOX_OPERATOR_1_8_ORG_NUMBER'),
@@ -63,6 +69,38 @@ return [
             ],
         ],
     ],
+
+    /*
+    | Operators other than the installation's own (app.landing.company_name
+    | and the rest, the "default" operator), by key. A company is on one of
+    | them only through operator_switch below (App\Support\Legal\Operator).
+    */
+
+    'operators' => [
+        'grantpilot' => [
+            'name' => env('NONOX_OPERATOR_GRANTPILOT_NAME'),
+            'short_name' => env('NONOX_OPERATOR_GRANTPILOT_SHORT_NAME'),
+            'org_number' => env('NONOX_OPERATOR_GRANTPILOT_ORG_NUMBER'),
+            'address' => env('NONOX_OPERATOR_GRANTPILOT_ADDRESS'),
+            'email' => env('NONOX_OPERATOR_GRANTPILOT_EMAIL'),
+            'agreement_url' => env('NONOX_OPERATOR_GRANTPILOT_AGREEMENT_URL'),
+        ],
+    ],
+
+    /*
+    | A change of operator on this installation, or null (self-hosted, or no
+    | change planned). From opt_in_from a company that has explicitly accepted
+    | the change is on the new operator; from all_from every company is.
+    | Owner decision 2027-01-01 for the hosted service: GrantPilot AB,
+    | 2027-02-01 for the Skatteverket service with acceptance, 2027-03-02 for
+    | all after the notice under the terms §12.
+    */
+
+    'operator_switch' => env('NONOX_OPERATOR_SWITCH_TO') ? [
+        'to' => env('NONOX_OPERATOR_SWITCH_TO'),
+        'opt_in_from' => env('NONOX_OPERATOR_SWITCH_OPT_IN_FROM'),
+        'all_from' => env('NONOX_OPERATOR_SWITCH_ALL_FROM'),
+    ] : null,
 
     /*
     | The user manual at /manual (ADR-036): Markdown articles in this folder,

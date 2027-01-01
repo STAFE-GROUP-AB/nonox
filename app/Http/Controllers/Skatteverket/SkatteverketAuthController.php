@@ -6,6 +6,7 @@ namespace App\Http\Controllers\Skatteverket;
 
 use App\Models\User;
 use App\Support\Audit\Audit;
+use App\Support\Legal\Operator;
 use App\Support\Skatteverket\Skatteverket;
 use App\Support\Skatteverket\SkatteverketAuth;
 use App\Support\Skatteverket\SkatteverketFailed;
@@ -33,6 +34,16 @@ class SkatteverketAuthController
 
         /** @var User $user */
         $user = $request->user();
+        $company = $user->currentCompany();
+
+        // Between the change of operator's dates, only a company that has accepted it may use the connection (Operator).
+        if ($company !== null && Operator::requiresOptIn($company)) {
+            return redirect()->route('skatteverket.operator', array_filter([
+                'tillbaka' => (string) $request->query('tillbaka', ''),
+                'tjanst' => (string) $request->query('tjanst', ''),
+            ], fn (string $value): bool => $value !== ''));
+        }
+
         $state = Str::random(40);
         // Only the scopes of the service the sign-in starts from, plus those the person's still usable sign-in holds (ADR-054 stage 2).
         $scopes = SkatteverketAuth::scopesToRequest($user, Skatteverket::service((string) $request->query('tjanst', '')));
