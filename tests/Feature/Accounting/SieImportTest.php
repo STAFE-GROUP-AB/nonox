@@ -28,6 +28,9 @@ use App\Models\User;
 use App\Models\Voucher;
 use App\Models\VoucherRowHistory;
 use App\Models\VoucherSeries;
+use App\Modules\Boardroom\Domain\MeetingKind;
+use App\Modules\Boardroom\Models\Meeting;
+use App\Modules\Inventory\Models\StockValuation;
 use App\Support\Tenancy\CurrentCompany;
 use Carbon\CarbonImmutable;
 use Illuminate\Auth\Access\AuthorizationException;
@@ -35,6 +38,7 @@ use Illuminate\Database\QueryException;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
+use Laravel\Jetstream\Jetstream;
 use Livewire\Livewire;
 use Tests\Support\Bookkeeping;
 
@@ -301,6 +305,113 @@ it('refuses a year that is closed, or overlaps with other dates', function () {
     $overlapping = str_replace('#RAR 0 20260101 20261231', '#RAR 0 20260701 20270630', sieImportFile([]));
     expect(implode(' ', analyseSie($this->owner, $this->company, $overlapping)->blockers()))->toContain('överlappar');
 });
+
+it('aligns a pristine sole trader first year with the shortened year in the SIE file', function () {
+    $this->company->forceFill([
+        'legal_form' => 'EF',
+        'reporting_framework' => 'K1',
+        'fiscal_year_start_month' => 1,
+    ])->save();
+
+    $contents = str_replace(
+        '#RAR 0 20260101 20261231',
+        '#RAR 0 20261001 20261231',
+        sieImportFile([]),
+    );
+
+    $analysed = analyseSie($this->owner, $this->company, $contents);
+
+    expect($analysed->blockers())->toBe([])
+        ->and($analysed->report['fiscal_year'])->toMatchArray([
+            'start' => '2026-10-01',
+            'end' => '2026-12-31',
+            'create' => false,
+            'adjust' => true,
+        ]);
+
+    app(ConfirmSieImport::class)($this->owner, $analysed);
+    $year = FiscalYear::query()->sole();
+
+    expect($analysed->fresh()->status)->toBe(SieImportStatus::Completed)
+        ->and($year->start_date->toDateString())->toBe('2026-10-01')
+        ->and($year->end_date->toDateString())->toBe('2026-12-31')
+        ->and(AuditLog::forCompany($this->company)->where('action', 'fiscal_year.changed')->sole()->payload['source'])->toBe('sie_import');
+});
+
+it('does not align an overlapping SIE year after bookkeeping has begun', function () {
+    $this->company->forceFill(['legal_form' => 'EF', 'fiscal_year_start_month' => 1])->save();
+    Bookkeeping::post($this->owner, $this->company, date: '2026-10-02');
+
+    $contents = str_replace(
+        '#RAR 0 20260101 20261231',
+        '#RAR 0 20261001 20261231',
+        sieImportFile([]),
+    );
+
+    $import = analyseSie($this->owner, $this->company, $contents);
+
+    expect(implode(' ', $import->blockers()))->toContain('överlappar')
+        ->and($import->report['fiscal_year']['adjust'])->toBeFalse()
+        ->and(FiscalYear::query()->sole()->start_date->toDateString())->toBe('2026-01-01');
+});
+
+it('blocks aligning the first year for a user who may import SIE but not manage fiscal years', function () {
+    $this->company->forceFill(['legal_form' => 'EF', 'reporting_framework' => 'K1', 'fiscal_year_start_month' => 1])->save();
+    $contents = str_replace('#RAR 0 20260101 20261231', '#RAR 0 20261001 20261231', sieImportFile([]));
+
+    // No built-in role has import:sie without fiscal-years:manage.
+    Jetstream::role('sie_importer', 'SIE', ['import:sie']);
+
+    try {
+        $importer = Bookkeeping::member($this->company, 'sie_importer');
+
+        expect($importer->hasTeamPermission($this->company, 'import:sie'))->toBeTrue()
+            ->and($importer->hasTeamPermission($this->company, 'fiscal-years:manage'))->toBeFalse();
+
+        $import = analyseSie($importer, $this->company, $contents);
+
+        expect(implode(' ', $import->blockers()))->toContain('behörighet att hantera räkenskapsår')
+            ->and($import->report['fiscal_year']['adjust'])->toBeFalse()
+            ->and($import->canBeConfirmed())->toBeFalse()
+            ->and(fn () => app(ConfirmSieImport::class)($importer, $import))->toThrow(AuthorizationException::class);
+    } finally {
+        unset(Jetstream::$roles['sie_importer']);
+    }
+
+    $year = FiscalYear::query()->sole();
+
+    expect($year->start_date->toDateString())->toBe('2026-01-01')
+        ->and($year->end_date->toDateString())->toBe('2026-12-31')
+        ->and(AuditLog::forCompany($this->company)->where('action', 'fiscal_year.changed')->exists())->toBeFalse();
+});
+
+it('does not align a first year that a module has records for', function (Closure $record) {
+    $this->company->forceFill(['legal_form' => 'EF', 'reporting_framework' => 'K1', 'fiscal_year_start_month' => 1])->save();
+    $record(FiscalYear::query()->sole());
+
+    $import = analyseSie($this->owner, $this->company, str_replace('#RAR 0 20260101 20261231', '#RAR 0 20261001 20261231', sieImportFile([])));
+
+    expect(implode(' ', $import->blockers()))->toContain('överlappar')
+        ->and($import->report['fiscal_year']['adjust'])->toBeFalse()
+        ->and(FiscalYear::query()->sole()->start_date->toDateString())->toBe('2026-01-01');
+})->with([
+    'board meeting' => [fn (FiscalYear $year) => Meeting::create([
+        'kind' => MeetingKind::cases()[0],
+        'title' => 'Möte',
+        'meeting_date' => '2026-10-15',
+        'fiscal_year_id' => $year->id,
+    ])],
+    'stock valuation' => [fn (FiscalYear $year) => StockValuation::create([
+        'fiscal_year_id' => $year->id,
+        'valuation_date' => '2026-10-15',
+        'method' => 'FIFO',
+        'cost_value_ore' => 0,
+        'value_ore' => 0,
+        'stock_account' => 1460,
+        'change_account' => 4960,
+        'lines' => [],
+    ])],
+]);
 
 it('refuses a locked period', function () {
     $this->company->forceFill(['locked_until_date' => '2026-03-31'])->save();

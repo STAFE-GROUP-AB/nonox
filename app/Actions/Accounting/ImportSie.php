@@ -62,7 +62,10 @@ class ImportSie
     /** @var array<string, array<string, int>> dimension => code => id */
     private array $objects = [];
 
-    public function __construct(private readonly SieImportAnalyser $analyser) {}
+    public function __construct(
+        private readonly SieImportAnalyser $analyser,
+        private readonly ChangeFirstFiscalYear $changeFirstFiscalYear,
+    ) {}
 
     public static function progressKey(SieImport $import): string
     {
@@ -97,7 +100,14 @@ class ImportSie
             CreateNextFiscalYear::lock($company->id);
             Company::query()->whereKey($company->id)->lockForUpdate()->firstOrFail();
 
-            $plan = $this->analyser->analyse($company, $path, $import->sha256, $import->id, $user->hasTeamPermission($company, 'budgets:manage'));
+            $plan = $this->analyser->analyse(
+                $company,
+                $path,
+                $import->sha256,
+                $import->id,
+                $user->hasTeamPermission($company, 'budgets:manage'),
+                $user->hasTeamPermission($company, 'fiscal-years:manage'),
+            );
 
             if ($plan->blockers !== []) {
                 throw new SieImportRefused($plan->blockers);
@@ -173,6 +183,21 @@ class ImportSie
 
     private function fiscalYear(SieImportPlan $plan, Company $company, User $user): FiscalYear
     {
+        if ($plan->adjustFiscalYearId !== null) {
+            assert($plan->start !== null && $plan->end !== null);
+            $fiscalYear = FiscalYear::query()->whereKey($plan->adjustFiscalYearId)->lockForUpdate()->firstOrFail();
+
+            ($this->changeFirstFiscalYear)(
+                $user,
+                $fiscalYear,
+                $plan->start->toDateString(),
+                $plan->end->toDateString(),
+                ['source' => 'sie_import'],
+            );
+
+            return FiscalYear::query()->whereKey($fiscalYear->id)->lockForUpdate()->firstOrFail();
+        }
+
         if (! $plan->createFiscalYear) {
             return FiscalYear::query()->whereKey($plan->fiscalYearId)->lockForUpdate()->firstOrFail();
         }

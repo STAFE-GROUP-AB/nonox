@@ -126,7 +126,7 @@ Alla som arbetar i bokföringen ser räkenskapsåren. Ägare, administratörer o
 Det fungerar för aktiebolag, ekonomiska föreningar och stiftelser, och för handels- och kommanditbolag där ingen fysisk person beskattas för bolagets inkomst. Åren följer den månad räkenskapsåret börjar, och etiketten blir till exempel "2026/2027". En enskild firma ska ha kalenderår.
 
 **Jag läser in en SIE-fil med ett kort räkenskapsår.**
-Det går bra. NONOX läser in år av alla längder upp till 18 månader. Är företaget en enskild firma och året i filen slutar en annan dag än den 31 december läses året in som det är, med en varning i granskningen.
+Det går bra om det är företagets första räkenskapsår. NONOX anpassar det tomma första året till filens datum när en behörig användare bekräftar importen. För en enskild firma ska året sluta den 31 december; det får börja senare samma år eller tidigare året före och vara högst 18 månader. Har bokföringen redan börjat ändras inte året automatiskt.
 
 **Kan jag ta bort ett räkenskapsår?**
 Nej. Ett år med bokföring ska sparas, och NONOX har ingen funktion för att ta bort ett år.

@@ -37,6 +37,9 @@ final class SieImportPlan
 
     public bool $createFiscalYear = false;
 
+    /** The empty first year whose dates will be aligned with the SIE file. */
+    public ?int $adjustFiscalYearId = null;
+
     /** @var array<int, array{name: string, type: AccountType, sru: ?string}> */
     public array $accountsToCreate = [];
 
@@ -143,6 +146,7 @@ final class SieImportPlan
                 'start' => $this->start?->toDateString(),
                 'end' => $this->end?->toDateString(),
                 'create' => $this->createFiscalYear,
+                'adjust' => $this->adjustFiscalYearId !== null,
             ],
             'accounts_to_create' => array_map(
                 fn (int $number, array $account): array => ['number' => $number, 'name' => $account['name']],

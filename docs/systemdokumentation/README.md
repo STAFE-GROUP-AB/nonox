@@ -4,8 +4,8 @@ Systemdokumentation och behandlingshistorik enligt bokföringslagen och BFNAR
 2013:2 (`AGENTS.md` §10). Dokumentet beskriver hur systemet faktiskt fungerar i
 den här versionen och uppdateras i varje ändring som påverkar bokföringen.
 
-- Version: 0.163
-- Datum: 2026-12-04
+- Version: 0.164
+- Datum: 2026-12-06
 - Omfattning: företag, kontoplan, räkenskapsår, verifikationsserier,
   verifikationer och bokföring, underlag, konteringsmallar, rättelser,
   kontroll av huvudboken, ingående balanser, SIE-export och SIE-import,
@@ -1287,6 +1287,14 @@ verifikationer i båda företagen göra ett utkast i ett koncernföretag.
   `import:sie`.
 - Inläsningen sker i två steg. Först granskas filen utan att något ändras, och
   användaren får en rapport. Filen läses in först när användaren har bekräftat.
+- Om filens giltiga första räkenskapsår överlappar det tomma kalenderår som
+  skapades för ett företag som måste ha kalenderår, kan användaren med
+  `fiscal-years:manage` anpassa det tomma årets datum genom att bekräfta
+  importen. Året måste vara företagets första, öppet och helt utan bokföring,
+  balanser, deklarationer, budget, dokument eller annan årsanknuten data. Det
+  första året får vara kortare eller högst 18 månader och ska sluta den 31
+  december. Datumändringen och SIE-inläsningen sker i samma transaktion och
+  behandlingshistoriken anger källan `sie_import`.
 - Filen läses inte in om kontrollsumman saknas i slutet eller inte stämmer, om
   den gäller ett annat organisationsnummer, om en verifikation inte
   balanserar eller ligger utanför räkenskapsåret, om verifikationerna redan är
@@ -7191,3 +7199,4 @@ påverkar bokföringen och fakturan:
 | 0.161 | 2026-11-23 | Arkivpaketet får `kundfakturor/Prisuppgifter.csv` (avsnitt 7a, ADR-082 §5): hur varje fakturarads pris valdes (`price_source`, `price_explanation`) för årets utfärdade kund- och kreditfakturor, med kontrollsumma i manifestet. Ingenting bokförs och ingen verifikation, numrering eller hashkedja ändras; SIE är oförändrad. |
 | 0.162 | 2026-11-26 | Priser inklusive moms (ADR-082): en sparad rad från en prislista med priser inklusive moms vars momssats ändras får à-priset uträknat på nytt av det sparade bruttopriset med den nya momssatsen (avrundat nedåt, källan kvar), så att en konsument aldrig betalar mer än listpriset. Ett pris som skrivits för hand och rader från listor utan moms ändras inte. Ingenting bokförs och ingen verifikation, numrering eller hashkedja ändras. |
 | 0.163 | 2026-12-04 | Skattetabellernas sjunde kolumn (avsnittet om lönemodulen): öppna data med fältet "kolumn 7" läses in med sju kolumner, en textfil med sju kolumner bara för ett år med publicerad postbeskrivning (2023), och regeln "Skattetabellens kolumn efter födelseår" ger från 2027 kolumn 7 för personer födda 1960 i stället för lönekolumnerna 1 och 3 på anställdkortet, först när regeln är kontrollerad; en annan kolumn stoppar personens lön med ett besked. Skatteavdraget på 2710 kan därmed bli ett annat för dessa personer; verifikationens uppbyggnad, numrering och hashkedja ändras inte. |
+| 0.164 | 2026-12-06 | SIE-import av ett första räkenskapsår med andra datum (avsnittet om SIE-import): för ett företag som måste ha kalenderår anpassas det tomma första årets datum till filens giltiga kortare eller längre år (högst 18 månader, slut den 31 december) när en användare med `fiscal-years:manage` bekräftar importen; utan den behörigheten stoppas inläsningen. Året måste vara företagets första, öppet och utan årsanknuten data, annars stoppas filen som förut. Datumändringen sker i samma transaktion som inläsningen och loggas som `fiscal_year.changed` med källan `sie_import`. Verifikationernas uppbyggnad, numrering och hashkedja ändras inte. |
