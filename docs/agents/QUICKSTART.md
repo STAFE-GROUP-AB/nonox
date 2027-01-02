@@ -176,5 +176,8 @@ integrations · 043 CRM · 044 Operator company and access switches · 045 Encry
 - The full suite outgrew PHP's memory limit (2026-11-05): with about 5 700 tests one process passes
   512 MB and dies with "Allowed memory size … exhausted" and no summary line. Run it with
   `php -d memory_limit=1G`; a run without a `Tests:` line is not a green run.
+- `main` turned red on 1 January 2027 without a commit: tests used the 2026 fixture (`Bookkeeping::company()`) with an
+  implicit today. A test that depends on which fiscal year today is in sets the clock (`travelTo`) or passes the date;
+  demo content never names a year (`DemoContext::date()`).
 - Parallel agents share the session scratchpad: name scratch files uniquely (include the branch
   or task), never reuse a generic name like en2.py.

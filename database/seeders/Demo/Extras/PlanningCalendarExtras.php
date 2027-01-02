@@ -175,12 +175,13 @@ final class PlanningCalendarExtras extends DemoExtra
 
             // Planned from the start of the working day, not the hour the seeder happens to run: later in the day
             // the plan starts after the absence and the stop below, and the deviations page would be empty.
+            $previous = Carbon::getTestNow();
             Carbon::setTestNow($today->setTime(7, 0));
 
             try {
                 $this->plan($c, $people['Adam'], $lackbox, $workingDay);
             } finally {
-                Carbon::setTestNow();
+                Carbon::setTestNow($previous);
             }
 
             // The television on the workshop wall (M7), paired, for the manual's page about it.

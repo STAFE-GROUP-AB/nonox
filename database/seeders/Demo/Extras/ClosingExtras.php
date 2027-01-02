@@ -37,6 +37,7 @@ final class ClosingExtras extends DemoExtra
 
     public function schedule(DemoContext $c): void
     {
+        $year = $c->start->year;
         app(FixedAssets::class)->addAccounts($c->user, $c->company);
         app(CreateAccount::class)($c->user, $c->company, ['number' => 1730, 'name' => 'Förutbetalda försäkringspremier']);
 
@@ -47,27 +48,27 @@ final class ClosingExtras extends DemoExtra
             'name' => 'Försäkringsbolaget Demo AB', 'org_number' => DemoIndustries::orgNumber('65', '516'), 'bankgiro' => '5050-1055', 'payment_terms_days' => 30, 'default_account' => 6310,
         ]);
 
-        $this->purchase($c, $insurer, CarbonImmutable::parse('2026-01-08'), 'F-2026-0113', 'Företagsförsäkring 2026', 960_000, 0, [
-            ['account' => '1730', 'amount' => '9600.00', 'description' => 'Premie 2026-01-01 – 2026-12-31'],
+        $this->purchase($c, $insurer, $c->date('01-08'), "F-{$year}-0113", "Företagsförsäkring {$year}", 960_000, 0, [
+            ['account' => '1730', 'amount' => '9600.00', 'description' => "Premie {$year}-01-01 – {$year}-12-31"],
         ]);
 
         app(Accruals::class)->save($c->user, $c->company, [
-            'name' => 'Företagsförsäkring 2026',
+            'name' => "Företagsförsäkring {$year}",
             'kind' => 'PREPAID_EXPENSE',
             'total' => '9600',
             'balance_account' => 1730,
             'result_account' => 6310,
-            'start_month' => '2026-01',
+            'start_month' => "{$year}-01",
             'months' => 12,
             'move_from_result' => false,
             'notes' => 'Årspremien betalades i januari och kostnadsförs med en tolftedel per månad.',
         ]);
 
-        $this->purchase($c, $computers, CarbonImmutable::parse('2026-01-20'), '40017', 'Skrivare och skanner', 1_750_000, 350_000, [
+        $this->purchase($c, $computers, $c->date('01-20'), '40017', 'Skrivare och skanner', 1_750_000, 350_000, [
             ['account' => '1220', 'amount' => '14000.00', 'description' => 'Multifunktionsskrivare', 'asset' => ['name' => 'Skrivare och skanner', 'category' => 'EQUIPMENT', 'life_months' => 60]],
         ]);
 
-        $this->purchase($c, $computers, CarbonImmutable::parse('2026-02-16'), '40188', 'Bärbar dator', 3_000_000, 600_000, [
+        $this->purchase($c, $computers, $c->date('02-16'), '40188', 'Bärbar dator', 3_000_000, 600_000, [
             ['account' => '1224', 'amount' => '24000.00', 'description' => 'Bärbar dator 14 tum', 'asset' => ['name' => 'Bärbar dator, Anna', 'category' => 'COMPUTERS', 'life_months' => 36]],
         ]);
 
@@ -75,15 +76,15 @@ final class ClosingExtras extends DemoExtra
             'name' => 'Kontorsinredning Demo AB', 'org_number' => DemoIndustries::orgNumber('73'), 'bankgiro' => '5050-1055', 'payment_terms_days' => 30, 'default_account' => 5410,
         ]);
 
-        $this->purchase($c, $furniture, CarbonImmutable::parse('2026-03-10'), '9031', 'Mötesrum, bord och stolar', 3_750_000, 750_000, [
-            ['account' => '1220', 'amount' => '30000.00', 'description' => 'Konferensbord och tolv stolar', 'asset' => ['name' => 'Inredning mötesrummet', 'category' => 'EQUIPMENT', 'life_months' => 60, 'depreciation_start' => '2026-05']],
+        $this->purchase($c, $furniture, $c->date('03-10'), '9031', 'Mötesrum, bord och stolar', 3_750_000, 750_000, [
+            ['account' => '1220', 'amount' => '30000.00', 'description' => 'Konferensbord och tolv stolar', 'asset' => ['name' => 'Inredning mötesrummet', 'category' => 'EQUIPMENT', 'life_months' => 60, 'depreciation_start' => "{$year}-05"]],
         ]);
 
-        $this->purchase($c, $furniture, CarbonImmutable::parse('2026-04-14'), '9057', 'Mötesrum, akustikpaneler', 1_500_000, 300_000, [
+        $this->purchase($c, $furniture, $c->date('04-14'), '9057', 'Mötesrum, akustikpaneler', 1_500_000, 300_000, [
             ['account' => '1220', 'amount' => '12000.00', 'description' => 'Akustikpaneler', 'asset' => ['add_to_name' => 'Inredning mötesrummet']],
         ]);
 
-        $this->purchase($c, $furniture, CarbonImmutable::parse('2026-08-18'), '9112', 'Mötesrum, skärm', 750_000, 150_000, [
+        $this->purchase($c, $furniture, $c->date('08-18'), '9112', 'Mötesrum, skärm', 750_000, 150_000, [
             ['account' => '1220', 'amount' => '6000.00', 'description' => 'Väggskärm 75 tum', 'asset' => ['add_to_name' => 'Inredning mötesrummet']],
         ]);
 
@@ -102,7 +103,7 @@ final class ClosingExtras extends DemoExtra
         }
 
         // The printer broke in October and was thrown away: scrapped, no price.
-        $scrapped = CarbonImmutable::parse('2026-10-15');
+        $scrapped = $c->date('10-15');
         $c->on($scrapped, 80, function () use ($c, $scrapped): void {
             $printer = FixedAsset::query()->where('name', 'Skrivare och skanner')->firstOrFail();
             app(FixedAssets::class)->dispose($c->user, $printer, $scrapped->toDateString(), '0');

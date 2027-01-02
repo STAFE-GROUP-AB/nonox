@@ -10,6 +10,7 @@ use App\Support\Navigation\Navigation;
 use App\Support\Navigation\NavLink;
 use App\Support\Navigation\NavSection;
 use App\Support\Tenancy\CurrentCompany;
+use Carbon\CarbonImmutable;
 use Tests\Support\Bookkeeping;
 use Tests\Support\StaffLedger;
 
@@ -104,6 +105,8 @@ it('marks exactly one page as current', function () {
 });
 
 it('renders the pages in the sidebar instead of a row of links on the page', function () {
+    // The key figures are those of the fiscal year today is in; the fixture's is 2026.
+    $this->travelTo(CarbonImmutable::parse('2026-06-15 10:00', 'Europe/Stockholm'));
     $this->actingAs($this->owner);
 
     $html = $this->get(route('accounting.closing'))->assertOk()->getContent();

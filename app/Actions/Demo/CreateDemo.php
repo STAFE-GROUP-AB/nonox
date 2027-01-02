@@ -81,6 +81,8 @@ final class CreateDemo
             CurrentCompany::run($company, fn () => $extra->afterAll($context));
         }
 
+        $this->builder->finish($this->builder->context($slug, $demo, $guest, $company->fresh() ?? $company));
+
         $guest->forceFill(['current_team_id' => $company->id])->save();
 
         DB::table('demo_sessions')->insert([

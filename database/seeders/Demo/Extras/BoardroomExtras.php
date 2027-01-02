@@ -118,9 +118,9 @@ final class BoardroomExtras extends DemoExtra
             'consideration_ore' => 6_000_000, 'document_reference' => 'Stämmoprotokoll 2023-03-15',
         ]);
         $record($c->user, $c->company, [
-            'kind' => 'TRANSFER', 'effective_date' => '2026-06-15', 'share_from' => 701, 'share_to' => 800,
+            'kind' => 'TRANSFER', 'effective_date' => $c->date('06-15')->toDateString(), 'share_from' => 701, 'share_to' => 800,
             'from_holder_id' => $anna->id, 'to_holder_id' => $johan->id, 'consideration_ore' => 4_000_000,
-            'document_reference' => 'Köpeavtal 2026-06-15',
+            'document_reference' => 'Köpeavtal '.$c->date('06-15')->toDateString(),
         ]);
     }
 
@@ -131,8 +131,8 @@ final class BoardroomExtras extends DemoExtra
 
         // An extra general meeting in June that elected Johan to the board; Anna and Johan hold every share, so no adjuster.
         $extra = $save($c->user, $c->company, [
-            'kind' => 'EXTRA_GM', 'title' => 'Extra bolagsstämma', 'meeting_date' => '2026-06-10', 'start_time' => '09:00',
-            'place' => 'Bolagets kontor, Stockholm', 'notice_sent_on' => '2026-05-25', 'chair_name' => 'Anna Andersson', 'minute_taker_name' => 'Johan Exempelsson',
+            'kind' => 'EXTRA_GM', 'title' => 'Extra bolagsstämma', 'meeting_date' => $c->date('06-10')->toDateString(), 'start_time' => '09:00',
+            'place' => 'Bolagets kontor, Stockholm', 'notice_sent_on' => $c->date('05-25')->toDateString(), 'chair_name' => 'Anna Andersson', 'minute_taker_name' => 'Johan Exempelsson',
             'attendees' => [
                 ['name' => 'Anna Andersson', 'role' => 'shareholder', 'shareholder_id' => $anna->id],
                 ['name' => 'Johan Exempelsson', 'role' => 'shareholder', 'shareholder_id' => $johan->id],
@@ -146,7 +146,7 @@ final class BoardroomExtras extends DemoExtra
         ]);
         $minutes->check($c->user, $c->company, $draft->fresh() ?? $draft, 'Anna Andersson', 'Johan Exempelsson', []);
         $minutes->approve($c->user, $c->company, $draft->fresh() ?? $draft);
-        $save->recordReported($c->user, $c->company, $election->fresh() ?? $election, '2026-06-18');
+        $save->recordReported($c->user, $c->company, $election->fresh() ?? $election, $c->date('06-18')->toDateString());
 
         // A board meeting in October: two members, so Johan adjusts Anna's minutes.
         $board = $save($c->user, $c->company, [

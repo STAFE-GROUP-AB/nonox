@@ -81,7 +81,7 @@ final class SalesExtras extends DemoExtra
             $progress = app(ProgressSalesDocument::class);
 
             // A quote that was accepted, its order, and the order invoiced as a draft.
-            $accepted = $this->document($c, SalesDocument::QUOTE, $software, '2026-10-06', 'Workshopserie, tre halvdagar', [
+            $accepted = $this->document($c, SalesDocument::QUOTE, $software, $c->date('10-06')->toDateString(), 'Workshopserie, tre halvdagar', [
                 ['article' => 'WS', 'description' => 'Workshop, halvdag', 'quantity' => '3', 'unit' => 'st', 'price' => '9500', 'vat_rate' => 2500],
                 ['article' => 'KONS', 'description' => 'Förberedelser och dokumentation', 'quantity' => '12', 'unit' => 'tim', 'price' => '1150', 'vat_rate' => 2500],
             ]);
@@ -89,10 +89,10 @@ final class SalesExtras extends DemoExtra
             $progress->toInvoice($c->user, $order);
 
             // An order for later, and a quote sent and waiting for an answer.
-            $this->document($c, SalesDocument::ORDER, $client, '2026-10-27', 'Uppföljning efter systembytet', [
+            $this->document($c, SalesDocument::ORDER, $client, $c->date('10-27')->toDateString(), 'Uppföljning efter systembytet', [
                 ['article' => 'KONS', 'description' => 'Konsulttjänster', 'quantity' => '24', 'unit' => 'tim', 'price' => '1150', 'vat_rate' => 2500],
             ]);
-            $open = $this->document($c, SalesDocument::QUOTE, $client, '2026-10-29', 'Utbildning i det nya systemet', [
+            $open = $this->document($c, SalesDocument::QUOTE, $client, $c->date('10-29')->toDateString(), 'Utbildning i det nya systemet', [
                 ['article' => 'WS', 'description' => 'Workshop, halvdag', 'quantity' => '2', 'unit' => 'st', 'price' => '9500', 'vat_rate' => 2500],
             ]);
             app(SendSalesDocument::class)($c->user, $open, $client->email ?? 'faktura@kunden.test');
@@ -113,7 +113,7 @@ final class SalesExtras extends DemoExtra
             'payment_terms_days' => 30,
         ]);
 
-        $sold = CarbonImmutable::parse('2026-10-09');
+        $sold = $c->date('10-09');
         $c->on($sold, 30, fn () => $this->issue($c, $german, $sold, [
             ['article' => 'KONS', 'description' => 'Konsulttjänster, analys av ekonomiprocesser', 'quantity' => '22', 'unit' => 'tim', 'price' => '1150', 'vat_rate' => 2500],
         ]));
@@ -124,15 +124,15 @@ final class SalesExtras extends DemoExtra
             'customer_id' => $client->id,
             'name' => 'Löpande rådgivning, månadsavtal',
             'interval_months' => 1,
-            'next_invoice_date' => '2026-10-01',
+            'next_invoice_date' => $c->date('10-01')->toDateString(),
             'send_automatically' => false,
             'our_reference' => $c->user->name,
             'notes' => 'Fast månadsarvode enligt avtal.',
             'rows' => [['article' => 'KONS', 'description' => 'Rådgivning enligt avtal, månadsarvode', 'quantity' => '8', 'unit' => 'tim', 'price' => '1150', 'vat_rate' => 2500]],
         ]);
 
-        foreach (['2026-10-01' => true, '2026-11-01' => false] as $day => $issue) {
-            $date = CarbonImmutable::parse($day);
+        foreach (['10-01' => true, '11-01' => false] as $day => $issue) {
+            $date = $c->date($day);
             $c->on($date, 30, function () use ($c, $agreement, $date, $issue): void {
                 $invoice = app(RunRecurringInvoice::class)($c->user, RecurringInvoice::query()->findOrFail($agreement->id), $date);
 
@@ -165,13 +165,13 @@ final class SalesExtras extends DemoExtra
             'payment_terms_days' => 14,
         ]);
 
-        $goods = CarbonImmutable::parse('2026-10-14');
+        $goods = $c->date('10-14');
         $c->on($goods, 30, fn () => $this->issue($c, $danish, $goods, [
             ['description' => 'Linnegardiner, 2-pack', 'quantity' => '12', 'unit' => 'st', 'price' => '640', 'vat_rate' => 2500],
             ['description' => 'Kuddfodral, ull', 'quantity' => '20', 'unit' => 'st', 'price' => '180', 'vat_rate' => 2500],
         ]));
 
-        $distance = CarbonImmutable::parse('2026-10-21');
+        $distance = $c->date('10-21');
         $c->on($distance, 30, fn () => $this->issue($c, $finnish, $distance, [
             ['description' => 'Pläd i ull, postorder', 'quantity' => '2', 'unit' => 'st', 'price' => '720', 'vat_rate' => 2500],
         ]));

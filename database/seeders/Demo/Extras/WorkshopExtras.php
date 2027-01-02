@@ -189,13 +189,17 @@ final class WorkshopExtras extends DemoExtra
             [0, $anna, $chest['Montering'], 1, 45],
         ];
 
+        $now = CarbonImmutable::now();
+        $previous = CarbonImmutable::getTestNow();
+
         foreach ($reports as [$daysAgo, $person, $step, $hours, $minutes]) {
-            CarbonImmutable::setTestNow($c->today->subDays($daysAgo)->setTime(15, 30));
+            // Today's time is reported by now, never later today.
+            CarbonImmutable::setTestNow($c->today->subDays($daysAgo)->setTime(15, 30)->min($now));
 
             try {
                 $record($device, $person, $step->id, $hours, $minutes);
             } finally {
-                CarbonImmutable::setTestNow();
+                CarbonImmutable::setTestNow($previous);
             }
         }
 

@@ -13,8 +13,8 @@ use Illuminate\Validation\ValidationException;
 
 /**
  * The warning about stale opening balances (StaleOpeningBalances), for the
- * manual, in the hairdresser: the balances are carried forward into next
- * year early, and a bank fee is then booked in this year, so next year's
+ * manual, in the hairdresser: the balances of the demo's first year are
+ * carried forward, and a bank fee is then booked in that year, so next year's
  * opening balances on 1930 and the result account no longer agree.
  */
 final class OpeningBalanceExtras extends DemoExtra
@@ -24,13 +24,13 @@ final class OpeningBalanceExtras extends DemoExtra
         return ['bokforing-for-frisorer'];
     }
 
-    public function afterAll(DemoContext $c): void
+    public function last(DemoContext $c): void
     {
         try {
             app(CarryForwardBalances::class)($c->user, $c->fiscalYear);
 
             $draft = app(SaveDraftVoucher::class)($c->user, $c->company, [
-                'voucher_date' => $c->end->toDateString(),
+                'voucher_date' => $c->end->min($c->fiscalYear->end_date)->toDateString(),
                 'description' => 'Bankavgift',
                 'series' => 'A',
                 'rows' => [

@@ -11,7 +11,6 @@ use App\Modules\Payroll\Actions\ExpenseClaims;
 use App\Modules\Payroll\Actions\InviteEmployeeToPortal;
 use App\Modules\Payroll\Models\Expense;
 use App\Support\Tenancy\CurrentCompany;
-use Carbon\CarbonImmutable;
 use Database\Seeders\Demo\DemoContext;
 use Database\Seeders\Demo\DemoExtra;
 use Illuminate\Http\UploadedFile;
@@ -51,8 +50,8 @@ final class PortalExtras extends DemoExtra
 
         // After the move from the earlier payroll system, which gives every employee an e-mail address.
         $context->on($context->start->addDay(), 8, fn () => $this->invite($context));
-        $context->on(CarbonImmutable::parse('2026-09-08'), 5, fn () => $this->outlay($context, '2026-09-07', 'Engångsartiklar till cateringen hos Kontorshuset', '486.25', '97.25', 'Exempelbutiken Demo AB'));
-        $context->on(CarbonImmutable::parse('2026-09-10'), 5, function () use ($context): void {
+        $context->on($context->date('09-08'), 5, fn () => $this->outlay($context, $context->date('09-07')->toDateString(), 'Engångsartiklar till cateringen hos Kontorshuset', '486.25', '97.25', 'Exempelbutiken Demo AB'));
+        $context->on($context->date('09-10'), 5, function () use ($context): void {
             $expense = Expense::query()->where('status', 'SUBMITTED')->latest('id')->firstOrFail();
             app(ExpenseClaims::class)->approve($context->user, $expense, 5460);
         });
@@ -65,9 +64,11 @@ final class PortalExtras extends DemoExtra
         $lina = self::user() ?? throw new RuntimeException('Lina Berg has no login.');
         $requests = app(AbsenceRequests::class);
         $today = $context->today;
+        // The coming Christmas, also for a demo made on its last days.
+        $christmas = $today->setDate($today->year + ($today->format('m-d') > '12-20' ? 1 : 0), 12, 21);
 
         $requests->request($lina, $context->company, ['type' => 'SICK', 'date_from' => $today->toDateString(), 'date_to' => $today->toDateString(), 'note' => 'Feber, stannar hemma i dag.']);
-        $requests->request($lina, $context->company, ['type' => 'VACATION', 'date_from' => '2026-12-21', 'date_to' => '2026-12-30', 'note' => 'Julledigt, som vi pratade om.']);
+        $requests->request($lina, $context->company, ['type' => 'VACATION', 'date_from' => $christmas->toDateString(), 'date_to' => $christmas->addDays(9)->toDateString(), 'note' => 'Julledigt, som vi pratade om.']);
         $this->outlay($context, $today->subDays(3)->toDateString(), 'Blommor till borden, helgens bröllop', '349.00', '69.80', 'Blomsterhandeln Demo');
     }
 

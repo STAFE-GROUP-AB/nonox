@@ -18,8 +18,8 @@ use Illuminate\Database\Seeder;
 use RuntimeException;
 
 /**
- * One demo company per industry page (/branscher), with this year's
- * bookkeeping up to yesterday: daily reports or customer invoices, supplier
+ * One demo company per industry page (/branscher), with the bookkeeping of
+ * last year and of this year up to yesterday: daily reports or customer invoices, supplier
  * invoices with approval and payment, salaries, VAT returns, employees and,
  * where the industry has one, a staff ledger. The two firm pages get an
  * accounting firm each, linked to its client companies.
@@ -121,6 +121,11 @@ class IndustryDemoSeeder extends Seeder
                 $context = $builder->context($slug, $demos[$slug], $user, $company->fresh() ?? $company);
                 CurrentCompany::run($company, fn () => $extra->afterAll($context));
             }
+        }
+
+        // After every company's extras: some of them book in another demo company too.
+        foreach ($built as [$slug, $demo, $user, $company]) {
+            $builder->finish($builder->context($slug, $demos[$slug], $user, $company->fresh() ?? $company));
         }
     }
 

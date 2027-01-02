@@ -6,10 +6,10 @@ namespace Database\Seeders\Demo\Extras;
 
 use App\Modules\Agreements\Actions\AgreementSetup;
 use App\Modules\Agreements\AgreementsModule;
+use App\Modules\Agreements\Models\AgreementRuleVersion;
 use App\Modules\ModuleManager;
 use App\Modules\Payroll\Models\Employee;
 use App\Modules\Payroll\Models\Employment;
-use Carbon\CarbonImmutable;
 use Database\Seeders\Demo\DemoContext;
 use Database\Seeders\Demo\DemoExtra;
 use Illuminate\Support\Facades\Artisan;
@@ -30,6 +30,9 @@ final class AgreementsExtras extends DemoExtra
 {
     public const string AGREEMENT = 'visita-hrf-grona-riks';
 
+    /** The first day of the agreement's version in app/Modules/Agreements/database/data. */
+    private const string VERSION = '2025-04-01';
+
     /** Lönegrupp 1, kvalificerat yrkesarbete; everyone else is in group 2. */
     private const array GROUP_ONE = ['Köksmästare', 'Hovmästare'];
 
@@ -40,22 +43,32 @@ final class AgreementsExtras extends DemoExtra
 
     public function schedule(DemoContext $context): void
     {
-        $context->on(CarbonImmutable::parse('2026-10-26'), 5, fn () => $this->bind($context));
+        $context->on($context->date('10-26'), 5, fn () => $this->bind($context));
     }
 
     private function bind(DemoContext $context): void
     {
         app(ModuleManager::class)->enable(AgreementsModule::KEY, $context->company, $context->user);
 
+        // The agreement's terms are known to the end of their period. Past it a bound employee's pay is stopped until
+        // the next version is read in, so the demo goes without the agreement rather than with an invented one.
+        $version = AgreementRuleVersion::query()->where('agreement_key', self::AGREEMENT)->where('variant', 'MEMBER')->whereDate('valid_from', self::VERSION)->firstOrFail();
+
+        if ($version->valid_to !== null && $version->valid_to < $context->today->endOfMonth()->startOfDay()) {
+            $context->warn("Kollektivavtalet hoppas över: versionen gäller till och med {$version->valid_to->toDateString()}.");
+
+            return;
+        }
+
         // Demo database only (product owner's decision, as for the payroll rules): the version is marked as
         // checked by the demo itself, through the installation's verify command, not by any person.
-        Artisan::call('agreements:verify', ['key' => self::AGREEMENT, 'valid_from' => '2025-04-01', '--variant' => 'MEMBER', '--by' => PayrollExtras::VERIFIED_BY]);
+        Artisan::call('agreements:verify', ['key' => self::AGREEMENT, 'valid_from' => self::VERSION, '--variant' => 'MEMBER', '--by' => PayrollExtras::VERIFIED_BY]);
 
         $setup = app(AgreementSetup::class);
         $binding = $setup->saveBinding($context->user, $context->company, [
             'agreement_key' => self::AGREEMENT,
             'variant' => 'MEMBER',
-            'bound_from' => '2026-11-01',
+            'bound_from' => $context->date('11-01')->toDateString(),
             'bound_to' => '',
         ]);
 

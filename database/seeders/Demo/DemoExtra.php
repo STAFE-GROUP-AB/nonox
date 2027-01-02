@@ -17,6 +17,8 @@ use Throwable;
  *   employees and before the year's events, and adds events with on().
  * - afterAll() runs when every demo company exists and the firms are
  *   linked to their clients.
+ * - last() runs when every afterAll() has, and the balances of the demo's
+ *   first year are carried forward: what it books there makes them stale.
  *
  * Everything goes through the app's own Actions, like the rest of the demo.
  */
@@ -28,6 +30,8 @@ abstract class DemoExtra
     public function schedule(DemoContext $context): void {}
 
     public function afterAll(DemoContext $context): void {}
+
+    public function last(DemoContext $context): void {}
 
     /**
      * Runs $step in one transaction: when the app refuses it, nothing of it

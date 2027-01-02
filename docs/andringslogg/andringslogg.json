@@ -32,6 +32,14 @@
   ],
   "poster": [
     {
+      "id": "2027-01-01-demo-over-arsskiftet",
+      "datum": "2027-01-01T12:32:00+01:00",
+      "rubrik": "Demoföretagen har bokföring bakom sig även i början av året",
+      "beskrivning": "En demo under Prova utan att registrera börjar nu alltid den 1 januari förra året, så att det finns minst ett helt års bokföring, och fortsätter i det nya året med balanserna överförda. Tidigare var bokföringen tom den 1 januari, och några av branschernas demoföretag gick inte att starta alls efter årsskiftet.",
+      "typ": "Rättat",
+      "omrade": "Webbplats"
+    },
+    {
       "id": "2026-12-05-villkor-1-9",
       "datum": "2026-12-05T08:00:00+01:00",
       "rubrik": "Villkor och biträdesavtal version 1.9",

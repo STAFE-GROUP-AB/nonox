@@ -125,28 +125,30 @@ final class PayrollExtras extends DemoExtra
         // Nothing in the demo may send real mail: invitations, absence and outlay notices go to the log.
         config(['mail.default' => 'log']);
 
+        $start = $context->start;
+
         self::rules();
-        self::taxTable();
+
+        foreach (range($start->year, $context->today->year) as $year) {
+            self::taxTable($year);
+        }
+
         $this->approver($context);
         app(AddPayrollAccounts::class)($context->user, $context->company);
         $this->companyContact($context);
 
-        $start = $context->start;
         $context->on($start->addDay(), 5, fn () => $this->movePayrollData($context));
         $context->on($start->addDay(), 6, fn () => $this->pensionPlan($context));
-        $context->on(CarbonImmutable::parse('2026-03-16'), 5, fn () => app(ChangeSalary::class)($context->user, $context->company, $this->employeeOrFail($context, 'Sara'), '2026-04-01', '38 000', 'Lönerevision 2026'));
-        $context->on(CarbonImmutable::parse('2026-04-02'), 5, fn () => $this->closeVacationYear($context));
+        $context->on($context->date('03-16'), 5, fn () => app(ChangeSalary::class)($context->user, $context->company, $this->employeeOrFail($context, 'Sara'), $context->date('04-01')->toDateString(), '38 000', "Lönerevision {$start->year}"));
+        $context->on($context->date('04-02'), 5, fn () => $this->closeVacationYear($context));
         // Agreed in May, valid from April: the May run pays April's difference as retroactive pay.
-        $context->on(CarbonImmutable::parse('2026-05-06'), 5, fn () => app(ChangeSalary::class)($context->user, $context->company, $this->employeeOrFail($context, 'Ali'), '2026-04-01', '31 200', 'Lönerevision 2026, retroaktiv från april'));
-        $context->on(CarbonImmutable::parse('2026-07-10'), 5, fn () => app(EndEmployment::class)($context->user, $context->company, $this->employeeOrFail($context, 'Omar'), '2026-07-31', 'Egen uppsägning, börjar studera i höst.'));
+        $context->on($context->date('05-06'), 5, fn () => app(ChangeSalary::class)($context->user, $context->company, $this->employeeOrFail($context, 'Ali'), $context->date('04-01')->toDateString(), '31 200', "Lönerevision {$start->year}, retroaktiv från april"));
+        $context->on($context->date('07-10'), 5, fn () => app(EndEmployment::class)($context->user, $context->company, $this->employeeOrFail($context, 'Omar'), $context->date('07-31')->toDateString(), 'Egen uppsägning, börjar studera i höst.'));
 
-        for ($month = 1; $month <= 10; $month++) {
-            $period = sprintf('2026-%02d', $month);
+        // Every month before this one, whose run is left open below.
+        for ($month = $start; $month < $context->today->startOfMonth(); $month = $month->addMonth()) {
+            $period = $month->format('Y-m');
             $payday = self::payday($period);
-
-            if ($payday > $context->end) {
-                continue;
-            }
 
             $context->on($payday, 60, fn () => $this->payrollRun($context, $period));
 
@@ -156,7 +158,7 @@ final class PayrollExtras extends DemoExtra
             if ($drawn <= $context->end) {
                 $context->on($filed, 60, fn () => $this->declare($context, $period, true));
                 $context->on($drawn, 60, fn () => $this->postTax($context, $period, $drawn));
-            } elseif ($context->end >= $payday) {
+            } else {
                 // The latest month's declaration is generated but not yet filed.
                 $context->on($context->end, 60, fn () => $this->declare($context, $period, false));
             }
@@ -195,13 +197,14 @@ final class PayrollExtras extends DemoExtra
         }
     }
 
-    private static function taxTable(): void
+    /** Every year of the demo uses the 2026 table: plausible figures, not the year's own. */
+    private static function taxTable(int $year): void
     {
-        if (DB::table('tax_table_imports')->where('year', 2026)->exists()) {
+        if (DB::table('tax_table_imports')->where('year', $year)->exists()) {
             return;
         }
 
-        app(TaxTableImporter::class)->import(2026, basename(self::TAX_TABLE), (string) file_get_contents(base_path(self::TAX_TABLE)));
+        app(TaxTableImporter::class)->import($year, basename(self::TAX_TABLE), (string) file_get_contents(base_path(self::TAX_TABLE)));
     }
 
     /** A payroll administrator who approves the runs the owner calculates (segregation of duties). */
@@ -262,7 +265,7 @@ final class PayrollExtras extends DemoExtra
         $company = $context->company;
         $employees = Employee::query()->orderBy('employee_number')->get();
 
-        $move->start($user, $company, 2026);
+        $move->start($user, $company, $context->start->year);
 
         $rows = ['anstallningsnummer;fornamn;efternamn;personnummer;anstalld_fran;anstallningsform;loneform;lon;skattetabell;kolumn;epost;clearingnummer;kontonummer;sysselsattningsgrad;timmar_per_vecka;befattning'];
 
@@ -297,7 +300,7 @@ final class PayrollExtras extends DemoExtra
             $totals[] = "{$employee->employee_number};0;0;0;0";
 
             if ($this->employment($employee)->salary_form === 'MONTHLY') {
-                $vacation[] = implode(';', [$employee->employee_number, '2025-04-01', 25, 19 + self::pick("taken-{$employee->id}", 0, 3), self::pick("saved-{$employee->id}", 0, 2)]);
+                $vacation[] = implode(';', [$employee->employee_number, $context->date('04-01')->subYear()->toDateString(), 25, 19 + self::pick("taken-{$employee->id}", 0, 3), self::pick("saved-{$employee->id}", 0, 2)]);
             }
         }
 
@@ -322,7 +325,7 @@ final class PayrollExtras extends DemoExtra
     private function closeVacationYear(DemoContext $context): void
     {
         $close = app(CloseVacationYear::class);
-        $yearStart = CarbonImmutable::parse('2025-04-01');
+        $yearStart = $context->date('04-01')->subYear();
         $sara = $this->employeeOrFail($context, 'Sara');
         $preview = $close->preview($context->company, $yearStart);
 
@@ -340,7 +343,7 @@ final class PayrollExtras extends DemoExtra
         $month = (int) substr($period, 5, 2);
         $run = $this->runs->create($user, $context->company, $period);
 
-        if ($month === self::FILE_MONTH) {
+        if ($month === self::FILE_MONTH && $run->periodStart()->year === $context->start->year) {
             $this->payrollFile($context, $run);
         } else {
             $this->hours($context, $run);
@@ -416,16 +419,17 @@ final class PayrollExtras extends DemoExtra
         $absence = fn (string $name, string $type, string $from, string $to) => $this->runs->recordAbsence($user, $run, [
             'employee_id' => $this->employeeOrFail($context, $name)->id,
             'type' => $type,
-            'date_from' => $from,
-            'date_to' => $to,
+            'date_from' => $context->date($from)->toDateString(),
+            'date_to' => $context->date($to)->toDateString(),
             'hours' => '8',
         ]);
 
-        match ($month) {
-            2 => $absence('Ali', 'SICK', '2026-02-10', '2026-02-12'),
-            5 => $absence('Lina', 'SICK', '2026-05-19', '2026-05-20'),
-            7 => [$absence('Sara', 'VACATION', '2026-07-06', '2026-07-24'), $absence('Johan', 'VACATION', '2026-07-13', '2026-07-24'), $absence('Ali', 'VACATION', '2026-07-27', '2026-07-31')],
-            8 => [$absence('Lina', 'VACATION', '2026-08-03', '2026-08-14'), $absence('Ali', 'VACATION', '2026-08-03', '2026-08-07')],
+        // The sick days and the vacations are in the demo's first year.
+        match ($run->periodStart()->year === $context->start->year ? $month : null) {
+            2 => $absence('Ali', 'SICK', '02-10', '02-12'),
+            5 => $absence('Lina', 'SICK', '05-19', '05-20'),
+            7 => [$absence('Sara', 'VACATION', '07-06', '07-24'), $absence('Johan', 'VACATION', '07-13', '07-24'), $absence('Ali', 'VACATION', '07-27', '07-31')],
+            8 => [$absence('Lina', 'VACATION', '08-03', '08-14'), $absence('Ali', 'VACATION', '08-03', '08-07')],
             default => null,
         };
     }

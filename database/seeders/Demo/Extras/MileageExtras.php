@@ -71,7 +71,6 @@ final class MileageExtras extends DemoExtra
     private function consultancy(DemoContext $c): void
     {
         $car = app(SaveVehicle::class)($c->user, $c->company, ['kind' => 'COMPANY_CAR', 'label' => 'Volvo XC40', 'registration_number' => 'EXE 123', 'fuel' => 'ELECTRIC']);
-        app(CloseVehicleYear::class)->save($c->user, $c->company, $car, $c->today->year, ['start_odometer' => 18_450]);
 
         $trips = [
             [33, 'BUSINESS', '46', 'Kontoret', 'Kunden Exempel AB, Solna', 'Workshop om budget'],
@@ -84,11 +83,23 @@ final class MileageExtras extends DemoExtra
             [2, 'BUSINESS', '46', 'Kontoret', 'Kunden Exempel AB, Solna', 'Workshop'],
         ];
         $odometer = 18_450 + 9_870;
+        $turnOfYear = $odometer;
 
         foreach ($trips as [$daysAgo, $kind, $km, $from, $to, $purpose]) {
             $odometer += (int) $km;
-            $this->trip($c->user, $c, $car, $c->today->subDays($daysAgo), $kind, $km, $from, $to, $purpose, $odometer);
+            $day = $c->today->subDays($daysAgo);
+            $this->trip($c->user, $c, $car, $day, $kind, $km, $from, $to, $purpose, $odometer);
+
+            if ($day->year < $c->today->year) {
+                $turnOfYear = $odometer;
+            }
         }
+
+        // The readings of each year of the demo: one year ends where the next begins.
+        $readings = app(CloseVehicleYear::class);
+
+        $readings->save($c->user, $c->company, $car, $c->start->year, ['start_odometer' => 18_450, 'end_odometer' => $turnOfYear]);
+        $readings->save($c->user, $c->company, $car, $c->today->year, ['start_odometer' => $turnOfYear]);
     }
 
     private function joinery(DemoContext $c): void
@@ -127,8 +138,8 @@ final class MileageExtras extends DemoExtra
             }
         });
 
-        // October: sent in a few days into November, waiting for approval under Lön → Ansökningar.
-        $this->at($months[2]->addDays(3), 18, fn () => app(SubmitMileageClaim::class)($adam, $c->company, $months[1]->format('Y-m')));
+        // October: sent in a few days into November (never after today), waiting for approval under Lön → Ansökningar.
+        $this->at($months[2]->addDays(3)->min($c->today->subDay()), 18, fn () => app(SubmitMileageClaim::class)($adam, $c->company, $months[1]->format('Y-m')));
     }
 
     /** Adam on Min sida: invited from his employee card and signed in with the address, as the app does it. */

@@ -13,9 +13,12 @@ use RuntimeException;
 
 /**
  * What a DemoExtra gets: the company being built (the current company while
- * it runs), its owner, its entry in DemoIndustries and the dates. During
- * schedule(), on() puts work in the builder's queue, which runs everything
- * in date order so voucher numbers follow the dates.
+ * it runs), its owner, its entry in DemoIndustries and the dates. $fiscalYear
+ * and $start are the demo's first year, which the fixed dates of the extras
+ * belong to (date()); $end is yesterday, which is in the year after except
+ * on 1 January (DemoCompanyBuilder::firstYear). During schedule(), on() puts
+ * work in the builder's queue, which runs everything in date order so voucher
+ * numbers follow the dates.
  *
  * @phpstan-import-type Demo from DemoIndustries
  */
@@ -38,6 +41,12 @@ final readonly class DemoContext
         private Closure $warn,
         private ?Closure $schedule = null,
     ) {}
+
+    /** A fixed day of the demo's first year, such as '10-08'. */
+    public function date(string $monthDay): CarbonImmutable
+    {
+        return CarbonImmutable::parse("{$this->start->year}-{$monthDay}");
+    }
 
     /**
      * Runs $event on $date, after the day's events with a lower $order

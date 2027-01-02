@@ -17,7 +17,6 @@ use App\Domain\Payables\SupplierInvoiceStatus;
 use App\Models\Supplier;
 use App\Models\SupplierInvoice;
 use App\Support\Money\Money;
-use Carbon\CarbonImmutable;
 use Database\Seeders\Demo\DemoContext;
 use Database\Seeders\Demo\DemoExtra;
 use Illuminate\Validation\ValidationException;
@@ -52,11 +51,11 @@ final class PurchasesExtras extends DemoExtra
         ]);
 
         // 1 450,00 EUR at 11,0250 kr is 15 986,25 kr; the bank took 16 020,50 kr when it was paid.
-        $bought = CarbonImmutable::parse('2026-10-05');
+        $bought = $c->date('10-05');
         $c->on($bought, 30, function () use ($c, $german, $bought): void {
             $invoice = $this->register($c, [
                 'supplier_id' => $german->id,
-                'invoice_number' => 'RE-2026-4471',
+                'invoice_number' => "RE-{$bought->year}-4471",
                 'invoice_date' => $bought->toDateString(),
                 'description' => 'Projektverktyg, årslicens',
                 'total' => '15986.25',
@@ -68,12 +67,12 @@ final class PurchasesExtras extends DemoExtra
                 'rows' => [['amount' => '15986.25', 'vat_rate' => 2500, 'description' => 'Årslicens, 5 användare', 'project' => 'P-101']],
             ]);
 
-            $paidOn = CarbonImmutable::parse('2026-10-26');
+            $paidOn = $c->date('10-26');
             $c->on($paidOn, 50, fn () => app(PaySupplierInvoice::class)($c->user, $invoice->fresh() ?? $invoice, $paidOn, Money::ofOre(1_602_050)));
         });
 
         // Five extra licences, of which two were cancelled: a credit note offset against the invoice.
-        $licences = CarbonImmutable::parse('2026-10-12');
+        $licences = $c->date('10-12');
         $c->on($licences, 30, function () use ($c, $licences): void {
             $supplier = Supplier::query()->where('name', 'Molntjänster Demo AB')->firstOrFail();
             $invoice = $this->register($c, [

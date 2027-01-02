@@ -303,3 +303,27 @@ Dropping the schema of a database that holds nothing but demos is the simpler sa
 - Costs: a second database to create and migrate at deploy, a second queue worker, and a short interval of
   an hour or so each day when new demos wait (draining) on a busy installation.
 - A new migration must be run with `--database=demo` as well; the CI workflow does both.
+
+## Addendum 2027-01-01: a demo across the turn of the year
+
+The builder made the fiscal year that today is in and booked it up to yesterday, while several extras placed their
+events on fixed days of 2026. On 1 January 2027 every ledger was therefore empty, and the restaurant, consultancy and
+shop demos failed to build; they would have kept failing for most of the year.
+
+- **First year.** A demo always starts on 1 January of last year (`DemoCompanyBuilder::firstYear()`), whatever the date. It
+  has the twelve whole months before the current one behind it, and at most twenty-four months in all.
+- **Two fiscal years.** A demo gets this year as a second fiscal year, through
+  `ChangeFirstFiscalYear` and `CreateNextFiscalYear`, and events up to yesterday continue into it. When every extra has
+  booked what it books, `finish()` carries the balances forward; an extra that wants to book after that uses `last()`.
+- **Fixed days** in an extra belong to the demo's first year: `DemoContext::date('10-08')`, never a date with a year.
+  That year is over, so every fixed day has passed when the demo is made.
+- **Payroll** in the restaurant runs every month up to the open one. Each year of the demo uses the 2026 tax table and
+  the demo's own rule values, which are plausible figures and not the year's own (see `PayrollExtras`).
+- **The collective agreement** is bound only while the version in `app/Modules/Agreements/database/data` covers the open
+  payroll month (Gröna Riks: to 31 March 2027). After that the restaurant demo goes without it, with a warning to whoever
+  runs the seeder, until the next version is added and `AgreementsExtras::VERSION` is moved.
+- **Build time.** A build is one transaction, so PostgreSQL has no statistics on its rows and read the whole company for
+  each lookup. The builder runs `ANALYZE (SKIP_LOCKED)` on the ledger tables a few times on the way. It does not wait for
+  another build, and without ownership of the tables (ADR-079) it is a warning and the build is only slower.
+- `DemoHistoryTest` builds a demo on the days around the turn of a year and of a leap year and late in the
+  year, with bookkeeping in each of the twelve months before, and every industry on 1 January.

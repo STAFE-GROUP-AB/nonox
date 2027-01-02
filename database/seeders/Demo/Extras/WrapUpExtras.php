@@ -8,7 +8,6 @@ use App\Actions\Accounting\CreateArchivePackage;
 use App\Actions\Accounting\LockPeriod;
 use App\Jobs\BuildArchivePackage;
 use App\Models\ArchivePackage;
-use Carbon\CarbonImmutable;
 use Database\Seeders\Demo\DemoContext;
 use Database\Seeders\Demo\DemoExtra;
 use Illuminate\Support\Facades\Artisan;
@@ -30,7 +29,7 @@ final class WrapUpExtras extends DemoExtra
     public function afterAll(DemoContext $c): void
     {
         try {
-            app(LockPeriod::class)($c->user, $c->company, CarbonImmutable::parse('2026-09-30'));
+            app(LockPeriod::class)($c->user, $c->company, $c->date('09-30'));
             $package = app(CreateArchivePackage::class)($c->user, $c->fiscalYear);
 
             // The package is built by a job. If the queue has not run it already, build it here and now, in this process

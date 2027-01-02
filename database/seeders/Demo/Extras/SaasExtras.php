@@ -57,7 +57,7 @@ final class SaasExtras extends DemoExtra
     public function afterAll(DemoContext $c): void
     {
         $this->atomically($c, 'Återkommande intäkter', fn () => CurrentCompany::run($c->company, function () use ($c): void {
-            $year = $c->today->year;
+            $year = $c->start->year;
             $date = fn (string $monthDay): string => "{$year}-{$monthDay}";
             $modules = app(ModuleManager::class);
             $modules->enable(SaasModule::KEY, $c->company, $c->user);
@@ -107,7 +107,7 @@ final class SaasExtras extends DemoExtra
      */
     private function stripe(DemoContext $c): void
     {
-        $year = $c->today->year;
+        $year = $c->start->year;
         $at = fn (string $monthDay): int => CarbonImmutable::parse("{$year}-{$monthDay} 00:00:00", 'Europe/Stockholm')->getTimestamp();
 
         app(SaveCustomer::class)($c->user, $c->company, ['name' => 'Appstudion Exempel AB', 'org_number' => '556677-8899', 'vat_number' => 'SE556677889901', 'email' => 'ekonomi@appstudion-exempel-ab.test', 'payment_terms_days' => 30]);

@@ -51,7 +51,7 @@ final class LedgerExtras extends DemoExtra
             }
         }
 
-        $receiptDay = CarbonImmutable::parse('2026-10-08');
+        $receiptDay = $c->date('10-08');
         $c->on($receiptDay, 20, function () use ($c, $receiptDay): void {
             $voucher = $this->post($c, $receiptDay, 'Kontorsmaterial, Exempelbutiken (kort)', [
                 ['account' => 6110, 'debit_ore' => 35_000, 'cost_center' => 'RADG', 'project' => 'P-101', 'description' => 'Pärmar och block till projektet'],
@@ -61,7 +61,7 @@ final class LedgerExtras extends DemoExtra
             $this->attachReceipt($c, $voucher, $receiptDay);
         });
 
-        $courseDay = CarbonImmutable::parse('2026-10-22');
+        $courseDay = $c->date('10-22');
         $c->on($courseDay, 20, fn () => $this->post($c, $courseDay, 'Kurslitteratur till workshop', [
             ['account' => 6970, 'debit_ore' => 94_340, 'cost_center' => 'UTB', 'project' => 'P-102'],
             ['account' => 2641, 'debit_ore' => 5_660],
@@ -69,7 +69,7 @@ final class LedgerExtras extends DemoExtra
         ]));
 
         // Booked on office supplies by mistake, then corrected to equipment of small value.
-        $wrongDay = CarbonImmutable::parse('2026-10-14');
+        $wrongDay = $c->date('10-14');
         $c->on($wrongDay, 20, function () use ($c, $wrongDay): void {
             $voucher = $this->post($c, $wrongDay, 'Hörlurar till kontoret', [
                 ['account' => 6110, 'debit_ore' => 160_000],
