@@ -39,6 +39,8 @@ use Tests\Support\Inventory;
  */
 
 beforeEach(function () {
+    // The fixtures' best-before dates are fixed; pin today so FEFO does not treat them as expired once the calendar passes them.
+    $this->travelTo(CarbonImmutable::parse('2026-12-01 10:00:00'));
     [$this->owner, $this->company] = Bookkeeping::company();
     $this->actingAs($this->owner);
     Inventory::enable($this->company, $this->owner);

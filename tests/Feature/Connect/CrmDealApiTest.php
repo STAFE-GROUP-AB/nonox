@@ -7,6 +7,7 @@ use App\Modules\Crm\Models\Deal;
 use App\Modules\Crm\Models\LossReason;
 use App\Modules\ModuleManager;
 use App\Support\Tenancy\CurrentCompany;
+use Carbon\CarbonImmutable;
 use Tests\Support\Connect;
 use Tests\Support\Crm;
 
@@ -73,6 +74,8 @@ it('moves, changes, wins and loses deals with PATCH, and changes a lost deal\'s 
     $other = Crm::deal($this->company, $this->owner, $this->account, 'Andra');
     $reason = LossReason::query()->value('id');
     $offert = Crm::stage(2)->id;
+    // The win-back date must not have passed (SetWinBack), so it is set relative to today.
+    $winBack = CarbonImmutable::today()->addMonths(2)->toDateString();
 
     $this->withToken($this->key)->patchJson("/api/v1/crm/deals/{$deal->id}", ['stage_id' => $offert, 'title' => 'Nytt'])->assertOk()
         ->assertJsonPath('data.stage_id', $offert)
@@ -83,9 +86,9 @@ it('moves, changes, wins and loses deals with PATCH, and changes a lost deal\'s 
     $this->withToken($this->key)->patchJson("/api/v1/crm/deals/{$deal->id}", ['title' => 'Igen'])->assertUnprocessable();
 
     $this->withToken($this->key)->patchJson("/api/v1/crm/deals/{$other->id}", ['status' => 'LOST'])->assertUnprocessable();
-    $this->withToken($this->key)->patchJson("/api/v1/crm/deals/{$other->id}", ['status' => 'LOST', 'loss_reason_id' => $reason, 'win_back_at' => '2027-03-01'])->assertOk()
+    $this->withToken($this->key)->patchJson("/api/v1/crm/deals/{$other->id}", ['status' => 'LOST', 'loss_reason_id' => $reason, 'win_back_at' => $winBack])->assertOk()
         ->assertJsonPath('data.status', 'LOST')
-        ->assertJsonPath('data.win_back_at', '2027-03-01');
+        ->assertJsonPath('data.win_back_at', $winBack);
     $this->withToken($this->key)->patchJson("/api/v1/crm/deals/{$other->id}", ['win_back_at' => null])->assertOk()->assertJsonPath('data.win_back_at', null);
     $this->withToken($this->key)->patchJson("/api/v1/crm/deals/{$other->id}", ['status' => 'OPEN'])->assertUnprocessable();
 });
